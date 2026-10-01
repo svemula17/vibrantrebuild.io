@@ -1454,6 +1454,85 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 }
 
 /* Product sections */
+.pv-head { display: grid; gap: 1.25rem; }
+@media (min-width: 1024px) {
+  .pv-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
+}
+
+/* Drawings. Stills of the products' own schematics on a white sheet, which is
+   the ground they were rendered on: their labels sit on paper-coloured plates
+   that knock out the lines behind them, so the sheet has to stay white. */
+.pv-figure { margin: 0; }
+.pv-figure-frame {
+  display: block; background: #fff;
+  border: 1px solid var(--line, #E7E3DE); border-radius: 14px;
+  padding: clamp(10px, 1.6vw, 22px);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: zoom-in;
+}
+.pv-figure-frame:hover { border-color: rgba(200, 64, 26, 0.4); box-shadow: 0 10px 28px rgba(26, 21, 18, 0.07); }
+.pv-figure-frame:focus-visible { outline: 3px solid #C8401A; outline-offset: 3px; }
+.pv-figure picture { display: block; }
+.pv-figure img { display: block; width: 100%; height: auto; }
+.pv-figure figcaption {
+  margin-top: 10px; font-size: 0.8125rem; line-height: 1.4; color: #57534E;
+}
+.pv-figure figcaption::before {
+  content: "Figure"; margin-right: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #A33315;
+}
+@media (max-width: 767px) {
+  /* The portrait sheet is drawn 315 units wide; past ~420px it only gets taller. */
+  .pv-figure picture { max-width: 420px; margin: 0 auto; }
+}
+.pv-hero-figure { margin-top: 2.5rem; }
+
+/* Copy beside a drawing. */
+.pv-split { display: grid; gap: 2rem; }
+/* Stacked, a section drawing is capped: it is drawn 635 units wide, so past
+   ~46rem it only gets taller. */
+.pv-split .pv-figure, .pv-split .pv-exhibit { max-width: 46rem; }
+/* Side by side only from 1200px. At 1024 the drawing column came to 463px,
+   which put a 635-unit drawing's labels at about 7px. */
+@media (min-width: 1200px) {
+  .pv-split .pv-figure, .pv-split .pv-exhibit { max-width: none; }
+  .pv-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
+  .pv-split.is-flip { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .pv-split .pv-steps, .pv-split .pv-caps { grid-template-columns: minmax(0, 1fr); }
+  .pv-split .pv-steps { gap: 1.5rem; }
+  /* Only the drawing sticks, so it stays in view while its cards scroll past. */
+  .pv-split .pv-sticky { position: sticky; top: 7rem; }
+}
+
+/* Exhibit A: the evidence a drawing's port points at. */
+.pv-exhibit {
+  margin-top: 1.25rem; padding: 18px 20px;
+  background: #fff; border: 1px solid var(--line, #E7E3DE); border-left: 3px solid #C8401A; border-radius: 4px 12px 12px 4px;
+}
+.pv-exhibit-row { margin-top: 1.5rem; max-width: 46rem; }
+.pv-exhibit-row .pv-exhibit { margin-top: 0; }
+.pv-exhibit-tag { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #A33315; }
+.pv-exhibit-title {
+  margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem; font-weight: 600; color: #1A1512; overflow-wrap: anywhere;
+}
+.pv-exhibit-body { margin-top: 14px; }
+.pv-exhibit-caption { margin: 14px 0 0; max-width: 62ch; font-size: 0.8125rem; line-height: 1.55; color: #57534E; }
+.pv-exhibit-panes { display: grid; gap: 16px; }
+@media (min-width: 560px) { .pv-exhibit-panes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pv-exhibit pre {
+  margin: 6px 0 0; padding: 10px 12px; overflow-x: auto; white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; line-height: 1.7; color: #1A1512;
+  background: #F7F5F2; border-radius: 8px;
+}
+.pv-exhibit pre:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; }
+.pv-refusal { color: #A33315; font-weight: 600; }
+.pv-exhibit-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 22px; font-size: 0.9375rem; line-height: 1.55; }
+.pv-exhibit-dl dt { padding-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #57534E; }
+.pv-exhibit-dl dd { margin: 0; color: #1A1512; }
+.pv-caps--wide { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .pv-caps--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pv-note {
   margin-top: 14px;
   padding-left: 12px;

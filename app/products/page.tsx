@@ -93,7 +93,7 @@ export default function ProductsPage() {
       </section>
 
       {products.map(({ meta, story }, i) => (
-        <ProductSection key={meta.slug} meta={meta} story={story} index={i} soft={i % 2 === 0} />
+        <ProductSection key={meta.slug} meta={meta} story={story} soft={i % 2 === 0} />
       ))}
 
       <section className="section-tint sec-tight">

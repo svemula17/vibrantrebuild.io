@@ -1,0 +1,128 @@
+{
+  "aegis-caps": {
+    "title": "The chain, and how it's checked",
+    "desc": "Elevation of the Aegis audit log. On the left, the gateway holds the audit key. The key never reaches the audit store: the line from the key stops at the fence around it. The gateway appends each decision as one row. Rows are drawn as plates stacked bottom to top, row k\u22122 up to row k+3, with the next row not yet written above them. Each row carries the decision's fields and a tag. Each tag is HMAC-SHA256 over the key, the previous row's tag and the row, so the tags form one global chain. A correlation id is stored but not covered by the tag. In row k the row's fields have been edited. GET /admin/v1/audit/verify recomputes every tag in order; the check climbs the chain from the bottom and stops at the connector into row k, reporting first_break_seq = k. Exhibit A below shows both responses. Verify catches edited, inserted, deleted and reordered rows, and a truncated tail while the gateway runs. Known limits: rate-limited and quota refusals are not chained; rows cut from the end while the gateway is down are not caught after restart; and a full 4,096-event queue drops new events and logs an error.",
+    "wide": {
+      "src": "/media/diagrams/aegis-caps-wide.7bd15d64.webp",
+      "w": 1820,
+      "h": 1348
+    },
+    "tall": {
+      "src": "/media/diagrams/aegis-caps-tall.899c61ca.webp",
+      "w": 787,
+      "h": 1875
+    }
+  },
+  "aegis-hero": {
+    "title": "A refused call never reaches your server",
+    "desc": "Plan of Aegis, an MCP gateway, drawn inside your perimeter. Three agents, each an MCP client, sit outside; the perimeter has one opening, the identity gate, where every call must carry a valid JWT. Inside, three nested fences are later and later checks: 02 policy, meaning the kill-switch and role-based access control; 03 the approval hold; 04 schema validation and the threat gate for injection patterns, egress DLP and tool pins. Your MCP servers sit in the core and stay where they are. Five calls enter. The first has no valid token and stops at the gate with HTTP 401; it is not written to the audit log. The second has no matching allow policy and stops at fence 02 with \u221232003. The third matches an approve policy and is held at fence 03 with \u221232061 until an operator decides. The fourth carries an injection pattern and is blocked at fence 04 with \u221232051. The fifth passes every check and reaches your servers, allow, code 0; responses are scanned on return and secrets and PII are redacted as [REDACTED:KIND]. Each decision after the gate is written as one row of the audit log, an HMAC-SHA256 chain in which every row's tag is computed from the key, the previous tag and the row, so an edited row breaks the chain. Cheap checks run first and the forward runs last, so a refused call never reaches your server. The drawing is simplified: 5 of the 16 pipeline stages are shown, and rate-limit and quota refusals are not audited.",
+    "wide": {
+      "src": "/media/diagrams/aegis-hero-wide.d7f5d951.webp",
+      "w": 2205,
+      "h": 1065
+    },
+    "tall": {
+      "src": "/media/diagrams/aegis-hero-tall.4330c52c.webp",
+      "w": 787,
+      "h": 1916
+    }
+  },
+  "aegis-how": {
+    "title": "Held, approved, admitted once",
+    "desc": "Plan detail of the approval hold and the kill-switch, inside your perimeter. The approval check works like an airlock with two doors in front of your MCP server. The first send of a call, add(a, b), matches an approve policy and stops at door 1 with \u221232061: it is held, an approval_id is returned, and the server is not called. An operator in the same tenant, who is not the requester, decides it with POST /admin/v1/approvals/:id; deciding your own request returns 404. The operator sees argument names and payload size, never values. After approval, the identical call from the same caller with the same arguments passes both doors once and reaches the server, allow, code 0. The decision counts for the approval window, one hour by default, measured from the first hold. A third send is held again at door 1 with \u221232061 under a new approval_id. If the approvals store is unreachable, calls that need approval are refused with \u221232061 and status unavailable: the hold fails closed. The kill-switch can be set on a tenant, a server or a tool. A call to a switched tool passes the tenant and server scopes and stops at the tool with \u221232062, before RBAC, approvals and threat checks run. Only default-tenant operators can set or lift a switch. The replica that sets it applies it at once; the other replicas pick it up on their next refresh, every 2 seconds by default.",
+    "wide": {
+      "src": "/media/diagrams/aegis-how-wide.9cd8c3e2.webp",
+      "w": 1820,
+      "h": 1358
+    },
+    "tall": {
+      "src": "/media/diagrams/aegis-how-tall.6fc26be9.webp",
+      "w": 787,
+      "h": 1881
+    }
+  },
+  "kaveo-caps": {
+    "title": "An attack path, validated hop by hop",
+    "desc": "Traverse of one AWS account inside your perimeter. The perimeter's left edge has three openings, each an internet-facing resource the internet can reach. The first opening runs as a role; the second and third each run as an instance role. The instance role can assume a third role, and the first role can pass role to the same role, so all three paths cross it: a choke point. Choke points are ranked by the paths through them: one path is medium, two high, three or more critical. Fix it and every path through it is cut. From the choke point, the role can read a crown jewel: an RDS instance or cluster, S3 bucket or DynamoDB table, an admin-bearing IAM principal, or a resource tagged crown-jewel, sensitive or with a data-classification tag. A name alone never makes one. Paths are walked for up to 8 hops from an internet-facing resource. Structural legs, such as runs as role and can read, are accepted from the relationship kaveo stored at scan time. The two permission hops, can assume and can pass role to, are each simulated with the read-only iam:SimulatePrincipalPolicy call; both are allowed, and each result is stored as an observation in the append-only ledger. Three particles walk the three paths and rest at the crown jewel. A fourth branch, the instance role's iam:PassRole to another role, simulates as denied and stops there, so that chain stays hidden. Note 1: toxic-path findings start suppressed; a chain is shown only when every simulated hop is allowed.",
+    "wide": {
+      "src": "/media/diagrams/kaveo-caps-wide.8c72d6da.webp",
+      "w": 1820,
+      "h": 1270
+    },
+    "tall": {
+      "src": "/media/diagrams/kaveo-caps-tall.ac59d85b.webp",
+      "w": 787,
+      "h": 1723
+    }
+  },
+  "kaveo-hero": {
+    "title": "Nothing leaves by default",
+    "desc": "Plan of a kaveo deployment inside your perimeter. On the left, your AWS accounts: each carries the read-only role kaveo-readonly, admitted only with a matching ExternalId of at least 8 characters, with the SecurityAudit and ViewOnlyAccess managed policies and a one-hour session. A dashed slot in each account marks the separate write role, kaveo-remediation, which is not deployed by default. Read calls only run from each account's role into the kaveo stack, one Docker Compose project you operate, plus an optional local model that is not started by default. The stack's AI provider is offline by default. The stack writes observations to its evidence store, where they are append-only. Hidden lines leave the stack only through a closed gate in the perimeter, toward three opt-in destinations that stay off until configured: a hosted AI provider, which would receive prompts built from findings; Slack, Jira, webhooks, email and other alert channels; and GitHub remediation pull requests. By default the only runtime egress is sts:AssumeRole plus read-only API calls to the accounts you connect. Note 1: AWS is covered in depth; Azure, GCP, Kubernetes and GitHub have one collector and one detector each.",
+    "wide": {
+      "src": "/media/diagrams/kaveo-hero-wide.2072cadd.webp",
+      "w": 2205,
+      "h": 1058
+    },
+    "tall": {
+      "src": "/media/diagrams/kaveo-hero-tall.bed11adf.webp",
+      "w": 787,
+      "h": 1810
+    }
+  },
+  "kaveo-how": {
+    "title": "Every claim cites a stored observation",
+    "desc": "Section through kaveo, one level per stage, inside your perimeter. Accounts: three AWS accounts. Collection: 44 AWS collectors make read calls only. Evidence: what each collector reads becomes an observation in an append-only ledger, one per collector run, or one per API call and page for collectors such as IAM. Each observation records the call and a SHA-256 hash of what it returned, not the payload. A database trigger rejects edits and direct deletes. Findings: 93 deterministic AWS detectors; the same state always gives the same findings, and each finding cites the observations behind it. Citation gate: every claim from the AI layer is checked before anything is stored. AI layer: five stages, with an offline stub by default. Four claims rise from the AI layer. Two cite observation ids they were given; they pass the gate and are stored as AI output together with its citations. One claim has no citation and is dropped at the gate. One cites an id it was not given and is dropped. If no claim survives, nothing is stored. Note 1: grounding proves each cited observation exists and was supplied, not that the model read it correctly.",
+    "wide": {
+      "src": "/media/diagrams/kaveo-how-wide.6de1c8b3.webp",
+      "w": 1820,
+      "h": 1373
+    },
+    "tall": {
+      "src": "/media/diagrams/kaveo-how-tall.65eb90fb.webp",
+      "w": 787,
+      "h": 1410
+    }
+  },
+  "vectasec-caps": {
+    "title": "Non-human identities, derived",
+    "desc": "Exploded view of how Vectasec derives non-human identities from a RabbitMQ broker it has already read. Inside your perimeter sits only the target, the broker. What is derived from it is kept in the hosted control plane, a Supabase project drawn as a separate frame outside your perimeter. The broker comes apart into four derived parts. A credential holds metadata only: its type, hashing and whether it is a default, never the value. The guest password hash is checked offline against the known default and stops there: only the verdict is kept, which files CREDENTIAL.LIFECYCLE.DEFAULT_ACTIVE, high. The credential is linked to the identity it belongs to, the guest user; a default-named identity files NHI.IDENTITY.SHARED_DEFAULT, medium. A grant, a vhost permission of .*, is linked to its holder and files NHI.GRANT.WILDCARD, high. The grant is linked to the resource it grants access to, only when the same scan collected that resource. Below, one attack path inside one scan: an exposed surface with a plaintext listener or no authorizer, then an identity holding a wildcard allow grant, then that grant, then a resource named like PCI data. Each hop cites a resource from the scan. The rule is ATTACKPATH.EXPOSED_NHI_SENSITIVE: critical on PCI, PHI or secrets data, otherwise high. 29 of 39 connector types have an identity extractor, and classification is by name and labels; payloads are never read. Flag 1: scans a Collector runs skip derivation today.",
+    "wide": {
+      "src": "/media/diagrams/vectasec-caps-wide.77cd8724.webp",
+      "w": 1820,
+      "h": 1485
+    },
+    "tall": {
+      "src": "/media/diagrams/vectasec-caps-tall.418fdfb7.webp",
+      "w": 787,
+      "h": 1976
+    }
+  },
+  "vectasec-hero": {
+    "title": "Two boundaries, one gate",
+    "desc": "Plan of a Vectasec Collector deployment. Inside your perimeter, a Collector reads four kinds of system with read calls only: Kafka and RabbitMQ brokers, whose message contents are never read; Kong, an API gateway; Istio and Linkerd, service meshes; and MCP servers, where it calls tools/list and never tools/call. The credentials for those systems stay with the Collector, referenced from a local target list as environment variables. One outbound line leaves through a single gate in the perimeter: it carries findings and their observations, resource metadata, edges and each target's config with credentials redacted, and redaction runs last before anything leaves. Two lanes stop inside the gate: credentials stay, and the raw configuration the detectors read stays. The outbound line reaches the engine and worker, which the operator runs together with the console, outside your network today. Beside them sits the hosted control plane, a Supabase project that holds only the database, the evidence ledger, the vault and auth; the engine and worker write to it. Separately, your AWS account is read by the worker through one cross-account read-only role covering SQS, SNS, EventBridge, MSK and API Gateway. Beside the engine, worker and console, a self-hosted stack is drawn as a phantom: a preview whose configuration validates but which has never been booted. Flag 1: scans a Collector runs skip identity derivation and the follow-up steps today.",
+    "wide": {
+      "src": "/media/diagrams/vectasec-hero-wide.1ae47df2.webp",
+      "w": 2205,
+      "h": 1020
+    },
+    "tall": {
+      "src": "/media/diagrams/vectasec-hero-tall.5043d300.webp",
+      "w": 787,
+      "h": 2001
+    }
+  },
+  "vectasec-how": {
+    "title": "Same rule, two connections",
+    "desc": "Two bays inside your perimeter, one per connection: a prod connection and a staging connection. Each reaches a topic named payments, checked by the same rule, DATA.EXPOSURE.SENSITIVE_PLAINTEXT. Everything the scans keep about those topics sits outside your perimeter, in the hosted control plane, a Supabase project drawn as its own frame: the findings, their observation chains, the posture snapshots and the ledger check. A finding's identity is a fingerprint of tenant, connection, rule and resource, so the connection segment differs and the same topic gives two findings. Each finding keeps its own chain of observations, SHA-256 chained per finding. In prod the rule still fires: each scan appends an observation, which passes out through the perimeter into the hosted ledger, and advances the finding's last-seen time, so the fix has not landed, and the next cell is still to come. In staging the chain stops at scan k: no new observation since then, and its last-seen time stopped. A resource absent from a later scan is marked stale, not deleted. Outcomes: a finding, no finding, or not assessable; a denied read such as AccessDenied or a 403 is filed not assessable and never counts as a pass. Each completed scan records one posture snapshot, at most one per tenant every five minutes. Exhibit A shows vectasec doctor --verify-ledger recomputing the chain. Flag 1: a compliance control passes only when a person attests, and a live failing finding overrides that.",
+    "wide": {
+      "src": "/media/diagrams/vectasec-how-wide.7e06902f.webp",
+      "w": 1820,
+      "h": 1330
+    },
+    "tall": {
+      "src": "/media/diagrams/vectasec-how-tall.ca443f44.webp",
+      "w": 787,
+      "h": 1847
+    }
+  }
+}

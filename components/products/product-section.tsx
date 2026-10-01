@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
-import { AegisArt, KaveoArt, VectasecArt } from "@/components/security-products";
-import { ArmedSection } from "@/components/products/armed-section";
+import diagrams from "@/content/product-diagrams.json";
 import type { ProductMeta, ProductStory } from "@/content/products";
 
 /* One product, start to finish. The main matter is on the page as written:
@@ -9,15 +8,137 @@ import type { ProductMeta, ProductStory } from "@/content/products";
    does, and what changes. The rest of the owner's copy (the problem, the
    comparison, rollout, audiences, and the FAQ) is all here too, in native
    <details> panels, so it is in the HTML, searchable, and works without
-   JavaScript, without turning three products into thirty screens. */
+   JavaScript, without turning three products into thirty screens.
 
-const ART: Record<string, () => React.ReactNode> = {
-  kaveo: () => <KaveoArt />,
-  vectasec: () => <VectasecArt />,
-  aegis: () => <AegisArt />
-};
+   The drawings are stills of the products' own schematics: a landscape sheet
+   from 768px, a portrait sheet recomposed for phones below it. Each opens at
+   full size in a new tab, and carries its full description for screen
+   readers, since a diagram's alt text cannot hold a whole architecture. */
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+type DiagramKey = keyof typeof diagrams;
 const pad = (n: number) => String(n).padStart(2, "0");
+
+function Diagram({ id }: { id: DiagramKey }) {
+  const d = diagrams[id];
+  const descId = `dwg-${id}-desc`;
+  return (
+    <figure className="pv-figure">
+      <a
+        href={`${BASE}${d.wide.src}`}
+        target="_blank"
+        rel="noopener"
+        className="pv-figure-frame"
+        aria-label={`${d.title}. Open the diagram at full size.`}
+        aria-describedby={descId}
+      >
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcSet={`${BASE}${d.tall.src}`}
+            width={d.tall.w}
+            height={d.tall.h}
+          />
+          <img
+            src={`${BASE}${d.wide.src}`}
+            alt={d.title}
+            width={d.wide.w}
+            height={d.wide.h}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </a>
+      <figcaption>{d.title}</figcaption>
+      <p id={descId} className="sr-only">{d.desc}</p>
+    </figure>
+  );
+}
+
+/* "Exhibit A": three of the drawings carry a port pointing at one. Commands
+   are exactly as documented and values stay symbolic (n, k). */
+function Exhibit({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
+  return (
+    <aside className="pv-exhibit" aria-label={`Exhibit A: ${title}`}>
+      <p className="pv-exhibit-tag">Exhibit A</p>
+      <p className="pv-exhibit-title">{title}</p>
+      <div className="pv-exhibit-body">{children}</div>
+      <p className="pv-exhibit-caption">{caption}</p>
+    </aside>
+  );
+}
+
+function Pane({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <p className="pv-phase">{label}</p>
+      {/* Focusable, so a keyboard can scroll a line that does not fit. */}
+      <pre tabIndex={0} role="region" aria-label={label}>{children}</pre>
+    </div>
+  );
+}
+
+const EXHIBITS: Partial<Record<DiagramKey, React.ReactNode>> = {
+  "kaveo-how": (
+    <Exhibit
+      title="What one stored observation holds"
+      caption="Described in plain terms. The ledger keeps a SHA-256 hash of what a read returned, not the payload itself, and a finding cites the observation behind it."
+    >
+      <dl className="pv-exhibit-dl">
+        <dt>Call</dt>
+        <dd>The read it records: one collector run, or for IAM one API call and page</dd>
+        <dt>Hash</dt>
+        <dd>SHA-256 of the resources that read returned</dd>
+        <dt>Payload</dt>
+        <dd>Not stored</dd>
+        <dt>Edits</dt>
+        <dd>Rejected by the database</dd>
+      </dl>
+    </Exhibit>
+  ),
+  "vectasec-how": (
+    <Exhibit
+      title="vectasec doctor --verify-ledger"
+      caption="Recomputes the per-finding hash chain over stored observations. On a break it lists up to 20, each with its finding, observation and reason, and exits non-zero."
+    >
+      <div className="pv-exhibit-panes">
+        <Pane label="Chain intact · exit 0">{`$ vectasec doctor --verify-ledger
+chain intact`}</Pane>
+        <Pane label="A break · exit non-zero">
+          {`$ vectasec doctor --verify-ledger
+`}
+          <span className="pv-refusal">{`# up to 20 breaks, each with
+# finding · observation · reason`}</span>
+        </Pane>
+      </div>
+    </Exhibit>
+  ),
+  "aegis-caps": (
+    <Exhibit
+      title="GET /admin/v1/audit/verify"
+      caption="Catches edited, inserted, deleted and reordered rows, and a truncated tail while the gateway runs. Needs catalog:read on aegis-admin in the default tenant."
+    >
+      <div className="pv-exhibit-panes">
+        <Pane label="Chain intact">{`{
+  "ok": true,
+  "rows": n,
+  "first_break_seq": null
+}`}</Pane>
+        <Pane label="Row k edited">
+          {`{
+  "ok": `}
+          <span className="pv-refusal">false</span>
+          {`,
+  "rows": n,
+  "first_break_seq": `}
+          <span className="pv-refusal">k</span>
+          {`
+}`}
+        </Pane>
+      </div>
+    </Exhibit>
+  )
+};
 
 function BlockHead({ eyebrow, heading }: { eyebrow: string; heading: string }) {
   return (
@@ -45,27 +166,19 @@ function More({ label, children }: { label: string; children: React.ReactNode })
 export function ProductSection({
   meta,
   story,
-  index,
   soft
 }: {
   meta: ProductMeta;
   story: ProductStory;
-  index: number;
   soft: boolean;
 }) {
-  const Art = ART[meta.slug];
+  const key = (role: "hero" | "how" | "caps") => `${meta.slug}-${role}` as DiagramKey;
   return (
-    <ArmedSection
-      id={meta.slug}
-      className={`pv-product sp sec-tight scroll-mt-24 ${soft ? "section-soft" : "section"}`}
-    >
+    <section id={meta.slug} className={`pv-product sec-tight scroll-mt-24 ${soft ? "section-soft" : "section"}`}>
       <div className="container">
         {/* ── What it is ─────────────────────────────────────────────── */}
-        <div className={`sp-split${index % 2 === 1 ? " is-flip" : ""}`}>
-          <div className="sp-art">
-            <div className="rounded-xl border border-line bg-neutral-50 p-5">{Art ? Art() : null}</div>
-          </div>
-          <div className="sp-copy">
+        <Reveal className="pv-head">
+          <div>
             <div className="sp-lock">
               <span className="sp-built">Built by Vibrant</span>
               <p className="sp-name">{meta.name}</p>
@@ -75,13 +188,15 @@ export function ProductSection({
                 {meta.stage}
               </p>
             </div>
-            <h2 className="mt-5 text-2xl md:text-[1.75rem] font-semibold leading-snug text-navy-700">
+            <h2 className="mt-5 text-2xl md:text-[1.9rem] font-semibold leading-tight text-navy-700">
               {story.headline}
             </h2>
-            <p className="mt-4 text-base text-muted leading-relaxed">{story.subhead}</p>
+          </div>
+          <div>
+            <p className="text-base text-muted leading-relaxed">{story.subhead}</p>
             {story.ctaNote && <p className="pv-note">{story.ctaNote}</p>}
           </div>
-        </div>
+        </Reveal>
 
         {/* ── The four facts a buyer checks first ───────────────────── */}
         <dl className="pv-highlights">
@@ -93,33 +208,49 @@ export function ProductSection({
           ))}
         </dl>
 
-        {/* ── How it works ───────────────────────────────────────────── */}
-        <div className="pv-block">
-          <BlockHead eyebrow={story.how.eyebrow} heading={story.how.heading} />
-          <ol className="pv-steps">
-            {story.how.steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
-                <h4>{s.title}</h4>
-                <p>{s.body}</p>
-              </li>
-            ))}
-          </ol>
+        <div className="pv-hero-figure">
+          <Diagram id={key("hero")} />
         </div>
 
-        {/* ── Capabilities ───────────────────────────────────────────── */}
-        <div className="pv-block">
-          <BlockHead eyebrow={story.capabilities.eyebrow} heading={story.capabilities.heading} />
-          <ul className="pv-caps">
-            {story.capabilities.items.map((c, i) => (
-              <li key={c.title}>
-                <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
-                <h4>{c.title}</h4>
-                <p>{c.detail}</p>
-              </li>
-            ))}
-          </ul>
+        {/* ── How it works: steps beside the drawing ─────────────────── */}
+        <div className="pv-block pv-split">
+          <div>
+            <BlockHead eyebrow={story.how.eyebrow} heading={story.how.heading} />
+            <ol className="pv-steps">
+              {story.how.steps.map((s, i) => (
+                <li key={s.title}>
+                  <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
+                  <h4>{s.title}</h4>
+                  <p>{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="min-w-0">
+            <Diagram id={key("how")} />
+            {EXHIBITS[key("how")]}
+          </div>
         </div>
+
+        {/* ── Capabilities: the drawing stays put while the cards scroll ─ */}
+        <div className="pv-block pv-split is-flip">
+          <div className="min-w-0 pv-sticky">
+            <Diagram id={key("caps")} />
+          </div>
+          <div>
+            <BlockHead eyebrow={story.capabilities.eyebrow} heading={story.capabilities.heading} />
+            <ul className="pv-caps">
+              {story.capabilities.items.map((c, i) => (
+                <li key={c.title}>
+                  <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
+                  <h4>{c.title}</h4>
+                  <p>{c.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {EXHIBITS[key("caps")] && <div className="pv-exhibit-row">{EXHIBITS[key("caps")]}</div>}
 
         {/* ── Outcomes ───────────────────────────────────────────────── */}
         <div className="pv-block">
@@ -191,7 +322,7 @@ export function ProductSection({
             </More>
 
             <More label="Who it is for">
-              <ul className="pv-caps">
+              <ul className="pv-caps pv-caps--wide">
                 {story.audiences.map((a) => (
                   <li key={a.team}>
                     <span className="pv-phase">{a.team}</span>
@@ -224,6 +355,6 @@ export function ProductSection({
           </Link>
         </div>
       </div>
-    </ArmedSection>
+    </section>
   );
 }
