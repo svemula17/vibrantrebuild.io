@@ -112,12 +112,6 @@ const SERVICES_MENU: { heading: string; links: MenuLink[] }[] = [
 /* Products are Vibrant's own tools, not a service line. They only make sense
    once the reader is already inside the security practice, so the entry
    appears there and nowhere else. */
-const PRODUCTS_LINK: MenuLink = {
-  label: "Products: kaveo · Vectasec · Aegis",
-  href: "/products",
-  blurb: "The three tools we build and run inside your estate",
-  icon: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"
-};
 
 /* The mobile drawer reads this rather than navigationItems directly: Industries
    lives inside the Services mega-menu on desktop, which never renders below lg. */
@@ -153,12 +147,11 @@ export function Header() {
      React #418. Render the plain span until mounted, then upgrade. */
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  /* Item 10: Products appears only inside the security practice. */
-  const onProducts = pathname.startsWith("/products");
-  /* Products is a page of its own now, so the entry shows inside the security
-     practice and on the page itself — otherwise it vanishes the moment you
-     arrive there. */
-  const onSecurity = pathname.startsWith("/services/cybersecurity") || onProducts;
+  /* Products used to appear in the nav only inside the security practice. It
+     is a top-level item on every page now (navigationItems carries it), so
+     this flag only picks which featured card the Services menu shows. */
+  const onSecurity =
+    pathname.startsWith("/services/cybersecurity") || pathname.startsWith("/products");
 
   /* Only the most specific match is active. A plain prefix test lit up both
      Cybersecurity and Services on /services/cybersecurity/, because that path
@@ -378,22 +371,6 @@ export function Header() {
                   </button>
                 )}
 
-                {/* Products sits next to Services while the reader is inside
-                    the security practice, and disappears everywhere else. */}
-                {isServices && onSecurity && (
-                  <Link
-                    href={PRODUCTS_LINK.href}
-                    className={`ml-1 relative inline-flex items-center px-2 xl:px-2.5 py-2 text-[13px] font-medium rounded-full whitespace-nowrap transition-colors ${
-                      onProducts ? "text-navy-700" : "text-ink/70 hover:text-brand-700"
-                    }`}
-                  >
-                    Products
-                    {onProducts && (
-                      <span className="absolute inset-x-2 -bottom-0.5 h-0.5 bg-brand-600 rounded" />
-                    )}
-                  </Link>
-                )}
-
                 {/* Compact About dropdown, anchored to the nav item */}
                 {isAbout && (
                   <div
@@ -498,7 +475,7 @@ export function Header() {
         >
           {SERVICES_MENU.map((group, gi) => {
             const isExplore = group.heading === "Explore";
-            const links = isExplore && onSecurity ? [PRODUCTS_LINK, ...group.links] : group.links;
+            const links = group.links;
             return (
               <div
                 key={group.heading}
@@ -600,17 +577,6 @@ export function Header() {
       >
         <div className="overflow-hidden">
           <nav className="container flex flex-col py-4 max-h-[calc(100dvh-4rem)] overflow-y-auto" aria-label="Mobile">
-            {onSecurity && (
-              <Link
-                href={PRODUCTS_LINK.href}
-                /* Same page plus a hash, so the pathname effect that closes the
-                   drawer for every other link never fires here. */
-                onClick={() => setOpen(false)}
-                className="py-3 text-base font-medium text-navy-700 border-b border-line"
-              >
-                Products: kaveo · Vectasec · Aegis
-              </Link>
-            )}
             {MOBILE_NAV.map((item) => (
               <Link
                 key={item.href}

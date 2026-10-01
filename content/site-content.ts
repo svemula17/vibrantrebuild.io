@@ -237,6 +237,7 @@ export const leadership: Leader[] = [
 export const navigationItems: NavigationItem[] = [
   { href: "/", label: "Home" },
   { href: "/services/cybersecurity", label: "Cybersecurity" },
+  { href: "/products", label: "Products" },
   { href: "/services", label: "Services" },
   { href: "/industries", label: "Industries" },
   { href: "/about", label: "Company" },
