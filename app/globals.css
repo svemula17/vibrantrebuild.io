@@ -1349,45 +1349,239 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 }
 
 /* ── /products ────────────────────────────────────────────────────────────
-   The at-a-glance spec rows, the lifecycle spine, and the oversized section
-   numeral. All entrance motion is gated on .sp.is-armed, which JS adds, so
-   nothing here is hidden without JS. */
-.pd-specs {
-  display: grid; gap: 0; margin: 22px 0 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+   One page for all three products. The hero is a film; the sections below it
+   carry the product owner's copy. Entrance motion is gated on .is-armed, which
+   JavaScript adds, so nothing here is ever hidden without it. */
+
+/* Hero. The film is the background of the whole band: full width at its own
+   16:9, object-fit: contain, so no part of the frame is ever cropped. Its
+   cards pan off the left and right edges and its captions sit bottom-left, so
+   a cover-fit or a narrower frame would cut them. The ground is the film's own
+   (#F2F2F2, sampled from every frame), so on a screen shorter than 16:9 the
+   band just continues below the fold instead of letterboxing. */
+.pv-hero {
+  --pv-ground: #f2f2f2;
+  position: relative;
+  background: var(--pv-ground);
+  color-scheme: light;
 }
-.pd-specs > div {
-  display: grid; grid-template-columns: minmax(0, 8.5rem) 1fr; gap: 16px;
-  padding: 11px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+.pv-hero-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--pv-ground);
 }
-.pd-specs dt {
+.pv-hero-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--pv-ground);
+}
+/* Phones: the frame at full width, then the sentence under it. */
+.pv-hero-copy {
+  position: relative;
+  z-index: 2;
+  padding: 18px 20px 26px;
+  text-align: center;
+}
+.pv-hero-heading {
+  margin: 0 auto;
+  max-width: none;
+  color: #1A1512;                 /* 15.9:1 on #F2F2F2 */
+  font-size: clamp(1.5rem, 6.2vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.pv-hero-heading span { color: #A33315; }   /* 6.2:1 on #F2F2F2 */
+/* An opaque chip on the film's own ground, so the label never sits on a line
+   of the drawing. */
+.pv-hero-pause {
+  /* Phones: under the heading, so nothing at all sits on the film. */
+  position: relative;
+  z-index: 3;
+  margin: -10px auto 22px;
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid rgba(26, 21, 18, 0.22);
+  border-radius: 999px;
+  background: var(--pv-ground);
+  color: #1A1512;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.pv-hero-pause:hover { border-color: rgba(26, 21, 18, 0.5); }
+.pv-hero-pause:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; }
+@media (min-width: 768px) {
+  /* One line across the top of the frame. The cut's layer labels start about
+     13% down and its cards below them, so a single line in the top 11% stays
+     clear until the cut's own closing headline arrives. */
+  .pv-hero-copy {
+    position: absolute;
+    inset: clamp(12px, 2.4vw, 40px) 0 auto;
+    padding: 0 24px;
+    transition: opacity 0.6s var(--ease-brand), visibility 0s linear 0s;
+  }
+  /* From tablet up the frame is tall enough that a chip in its empty
+     bottom-right corner covers none of the drawing. */
+  .pv-hero-pause {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    margin: 0;
+  }
+  .pv-hero-copy[data-finale="true"] {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s var(--ease-brand), visibility 0s linear 0.6s;
+  }
+  .pv-hero-heading {
+    font-size: clamp(20px, 2.75vw, 46px);
+    line-height: 1.06;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-hero-copy { transition: none; }
+}
+
+/* Product sections */
+.pv-note {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid #C8401A;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #57534E;
+}
+.pv-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 2.5rem 0 0;
+  border-top: 2px solid #1A1512;
+  border-bottom: 1px solid var(--line, #E7E3DE);
+}
+.pv-highlights > div { padding: 16px 18px 18px 0; }
+.pv-highlights > div:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line, #E7E3DE); }
+.pv-highlights > div:nth-child(n + 3) { border-top: 1px solid var(--line, #E7E3DE); }
+.pv-highlights dt {
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-  text-transform: uppercase; color: #57534E; padding-top: 2px;
+  text-transform: uppercase; color: #57534E;
 }
-.pd-specs dd { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: #1B2A41; }
-.is-dark .pd-specs { border-top-color: rgba(255, 255, 255, 0.16); }
-.is-dark .pd-specs > div { border-bottom-color: rgba(255, 255, 255, 0.16); }
-.is-dark .pd-specs dt { color: rgba(255, 255, 255, 0.72); }
-.is-dark .pd-specs dd { color: rgba(255, 255, 255, 0.85); }
-
-/* Rows stagger in behind the copy column. */
-.sp.is-armed .pd-specs > div { opacity: 0; transform: translateY(10px); }
-.sp.is-armed.is-in .pd-specs > div {
-  opacity: 1; transform: none;
-  transition:
-    opacity 0.5s var(--ease-brand) calc(0.34s + var(--i, 0) * 0.07s),
-    transform 0.5s var(--ease-brand) calc(0.34s + var(--i, 0) * 0.07s);
+.pv-highlights dd {
+  margin: 6px 0 0; font-size: 1.125rem; font-weight: 600;
+  line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
+}
+@media (min-width: 1024px) {
+  .pv-highlights { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* :nth-child(n) on purpose: it matches every cell at the same specificity
+     as the two-column rules above, so source order decides. `div + div` is
+     one class lighter and lost to the even-cell reset, which left a single
+     divider out of three. */
+  .pv-highlights > div:nth-child(n) { border-top: 0; padding-left: 18px; border-left: 1px solid var(--line, #E7E3DE); }
+  .pv-highlights > div:first-child { padding-left: 0; border-left: 0; }
 }
 
-/* The numeral sits behind the section, big and nearly invisible. */
-.pd-count {
-  position: absolute; right: 2.5rem; bottom: 1rem; z-index: 0;
-  font-size: clamp(5rem, 12vw, 11rem); font-weight: 800; line-height: 0.8;
-  letter-spacing: -0.04em; color: rgba(200, 64, 26, 0.07);
-  pointer-events: none; user-select: none;
+.pv-block { margin-top: 3.25rem; }
+.pv-h3 {
+  margin-top: 0.6rem; max-width: 26ch;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 600;
+  line-height: 1.2; letter-spacing: -0.02em; color: #1A1512;
 }
-.is-dark .pd-count { color: rgba(240, 161, 126, 0.1); }
+.pv-num {
+  display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; color: #A33315;
+}
+.pv-phase {
+  display: block; margin: 0; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #57534E;
+}
+.pv-phase span { color: #A33315; }
 
+.pv-steps, .pv-caps, .pv-rollout { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
+.pv-outcomes { margin: 1.75rem 0 0; display: grid; gap: 1.75rem; }
+.pv-steps > li, .pv-outcomes > div, .pv-rollout > li { border-top: 2px solid #1A1512; padding-top: 16px; }
+.pv-steps h4, .pv-outcomes h4, .pv-rollout h4, .pv-caps h4 {
+  margin: 10px 0 0; font-size: 1.0625rem; font-weight: 600;
+  line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
+}
+.pv-outcomes h4 { margin-top: 0; }
+.pv-steps p, .pv-outcomes p, .pv-rollout p:not(.pv-phase), .pv-caps p {
+  margin: 8px 0 0; max-width: 60ch; font-size: 0.9375rem; line-height: 1.6; color: #57534E;
+}
+.pv-caps { gap: 14px; }
+.pv-caps > li {
+  padding: 20px; background: #fff;
+  border: 1px solid var(--line, #E7E3DE); border-top: 2px solid #1A1512; border-radius: 4px 4px 14px 14px;
+  transition: border-color 0.2s;
+}
+.pv-caps > li:hover { border-top-color: #C8401A; }
+@media (min-width: 768px) {
+  .pv-steps, .pv-outcomes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .pv-caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-rollout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .pv-caps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pv-rollout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* The depth panels: native <details>, so they work with no script at all. */
+.pv-more-group { margin-top: 1rem; border-top: 2px solid #1A1512; }
+.pv-more { border-bottom: 1px solid var(--line, #E7E3DE); }
+.pv-more > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 2px; cursor: pointer; list-style: none;
+  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: #1A1512;
+}
+.pv-more > summary::-webkit-details-marker { display: none; }
+.pv-more > summary svg { flex: none; color: #57534E; transition: transform 0.25s var(--ease-brand); }
+.pv-more[open] > summary svg { transform: rotate(45deg); color: #A33315; }
+.pv-more > summary:hover { color: #A33315; }
+.pv-more > summary:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; border-radius: 4px; }
+.pv-more-body { padding: 4px 2px 28px; }
+.pv-more-body > .pv-outcomes, .pv-more-body > .pv-caps, .pv-more-body > .pv-rollout { margin-top: 1.25rem; }
+.pv-more-lead { max-width: 62ch; font-size: 1rem; line-height: 1.6; color: #57534E; }
+
+.pv-table-wrap { margin-top: 1.25rem; }
+.pv-table { width: 100%; border-collapse: collapse; text-align: left; }
+.pv-table thead th {
+  padding: 10px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #57534E; border-bottom: 2px solid #1A1512;
+}
+.pv-table thead th:nth-child(2) { color: #A33315; }
+.pv-table tbody tr { border-bottom: 1px solid var(--line, #E7E3DE); vertical-align: top; }
+.pv-table tbody th { width: 22%; padding: 14px; font-size: 0.9375rem; font-weight: 600; color: #1A1512; }
+.pv-table td { width: 39%; padding: 14px; font-size: 0.9375rem; line-height: 1.55; color: #57534E; }
+.pv-table td:nth-child(2) { color: #1A1512; }
+@media (max-width: 767px) {
+  /* One ruled block per row, no sideways scrolling. */
+  .pv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pv-table, .pv-table tbody, .pv-table tr, .pv-table th, .pv-table td { display: block; width: auto; }
+  .pv-table tbody tr { padding: 14px 0; }
+  .pv-table tbody th { padding: 0; }
+  .pv-table td { padding: 10px 0 0; }
+  .pv-table td::before {
+    content: attr(data-label); display: block; margin-bottom: 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #57534E;
+  }
+}
+
+.pv-faq { margin: 0; }
+.pv-faq > div { padding: 16px 0; border-top: 1px solid var(--line, #E7E3DE); }
+.pv-faq > div:first-child { border-top: 0; padding-top: 4px; }
+.pv-faq dt { font-size: 1rem; font-weight: 600; line-height: 1.4; color: #1A1512; }
+.pv-faq dd { margin: 8px 0 0; max-width: 72ch; font-size: 0.9375rem; line-height: 1.65; color: #57534E; }
+
+/* The lifecycle spine in the intro. */
 .pd-spine { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .pd-spine a {
   display: grid; grid-template-columns: 2.4rem 6.5rem auto 1fr; align-items: baseline; gap: 12px;
@@ -1405,12 +1599,10 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 @media (max-width: 720px) {
   .pd-spine a { grid-template-columns: 2.4rem 1fr; row-gap: 4px; }
   .pd-spine-line { grid-column: 1 / -1; }
-  .pd-specs > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .pd-count { right: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp.is-armed .pd-specs > div { opacity: 1; transform: none; }
   .pd-spine a:hover { transform: none; }
+  .pv-more > summary svg { transition: none; }
 }
 
 /* .btn-ghost is a light-ground button: neutral-900 text on a neutral-200

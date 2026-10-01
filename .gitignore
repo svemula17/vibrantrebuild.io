@@ -24,3 +24,6 @@ pnpm-debug.log*
 vibrantinc-site/
 vibrantinc-site.zip
 deploy-ftp.sh
+
+# Built by scripts/split-video.mjs from assets/video
+public/media/*.bin

@@ -28,7 +28,13 @@ export function KaveoArt() {
         </g>
       ))}
       <path className="sp-wire" d="M120 75 H150" fill="none" stroke={STROKE} strokeWidth="1.6" />
-      <text x="126" y="68" fontSize="7.5" fill={STROKE} fontWeight="700">READ ONLY</text>
+      {/* Two lines: the gap between the junction (x=120) and the boundary
+          (x=150) is 30 units, and "READ ONLY" on one line needs about 45, so
+          it ran on under the kaveo block. */}
+      <text x="135" y="62" textAnchor="middle" fontSize="6.6" fill={STROKE} fontWeight="700" letterSpacing="0.3">
+        <tspan x="135">READ</tspan>
+        <tspan x="135" dy="7.6">ONLY</tspan>
+      </text>
 
       <rect x="166" y="52" width="94" height="30" rx="7" fill={INK} />
       <text x="213" y="71" textAnchor="middle" fontSize="10.5" fill="#fff" fontWeight="700">kaveo</text>
