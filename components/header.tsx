@@ -274,6 +274,19 @@ export function Header() {
   return (
     <header
       ref={headerRef}
+      /* Both menus open when their nav link takes focus. Close them once
+         focus lands outside the header, so neither is left open over the page
+         below. This is the only close-on-blur for Services: its panel follows
+         Resources in tab order, so closing it when focus left the nav item
+         would make the panel unreachable. Only on a real destination: a null
+         target is a click on bare panel area or the window losing focus. */
+      onBlur={(e) => {
+        const to = e.relatedTarget;
+        if (to instanceof Node && !e.currentTarget.contains(to)) {
+          setServicesOpen(false);
+          setAboutOpen(false);
+        }
+      }}
       className={`sticky top-0 z-40 w-full relative transition-all duration-300 ${
         scrolled
           ? "bg-white/90 backdrop-blur-md shadow-[0_1px_0_0_rgba(15,31,51,0.06)]"
@@ -330,6 +343,19 @@ export function Header() {
                 className={`inline-flex items-center${isAbout ? " relative" : ""}`}
                 onMouseEnter={openFn}
                 onMouseLeave={closeFn}
+                /* Company's list sits inside this item, so it can close as
+                   soon as focus moves on to the next one. Left open, it
+                   covered the Services panel's links further along the tab
+                   order. Services cannot do the same: its panel comes after
+                   Resources, so it waits for focus to leave the header. */
+                onBlur={
+                  isAbout
+                    ? (e) => {
+                        const to = e.relatedTarget;
+                        if (to instanceof Node && !e.currentTarget.contains(to)) setAboutOpen(false);
+                      }
+                    : undefined
+                }
               >
                 <Link
                   href={item.href}
@@ -446,9 +472,6 @@ export function Header() {
       <div
         onMouseEnter={openMega}
         onMouseLeave={scheduleMegaClose}
-        onBlur={(e) => {
-          if (!headerRef.current?.contains(e.relatedTarget as Node)) setServicesOpen(false);
-        }}
         inert={!servicesOpen}
         aria-hidden={!servicesOpen}
         aria-label="Services menu"
