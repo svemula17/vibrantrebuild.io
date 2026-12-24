@@ -42,12 +42,14 @@ export const siteSettings = {
   siteUrl: "https://vibrantinc.com",
   // ~60 chars so search results don't truncate; the full positioning
   // statement lives in the homepage H1 (hero-slider).
-  // Leads with cybersecurity and AI, which is what the practice leads with.
-  // ERP, cloud and data keep their keywords in the description rather than
-  // the title, which has room for two ideas, not five.
-  defaultTitle: "Cybersecurity & AI Solutions | Vibrant Inc",
+  // Leads with cloud and AI security: buyers were filing the products under
+  // general "cyber", and what they secure is the cloud, the integrations
+  // between services, and AI agents. Cybersecurity stays the name of the
+  // services practice; ERP and data keep their keywords in the description
+  // rather than the title, which has room for two ideas, not five.
+  defaultTitle: "Cloud & AI Security Solutions | Vibrant Inc",
   defaultDescription:
-    "Vibrant Inc secures and modernizes the enterprise: cybersecurity, AI, cloud, ERP and data for mid-market and enterprise teams. Founder-led since 2000.",
+    "Cloud and AI security products, plus cybersecurity, AI, cloud, ERP and data services for mid-market and enterprise teams. Vibrant Inc, founder-led since 2000.",
   careersUrl: "/careers",
   phonePrimary: "609-945-2244",
   phoneSecondary: "609-945-0442",
@@ -452,8 +454,8 @@ export const serviceCards: ServiceCard[] = [
       "Predictive threat intelligence",
       "Security assessments & gap analysis",
       "kaveo. Cloud security posture management, read-only, in your own account",
-      "Vectasec. Middleware security for gateways, brokers and service meshes",
-      "Aegis. Authenticated, audited gateway for MCP tool calls",
+      "Vectasec. Integration security for gateways, brokers and service meshes",
+      "Aegis. AI agent security: an authenticated, audited gateway for MCP tool calls",
       "Zero-trust architecture design",
       "Identity & access management",
       "SOC operations (24×7 managed)",
@@ -473,14 +475,15 @@ export const serviceCards: ServiceCard[] = [
         ]
       },
       {
-        /* Products, not services. Each runs inside the client's own environment
-           rather than shipping telemetry to a vendor cloud, which is the whole
-           reason they suit regulated and air-gapped estates. */
-        label: "Security products we build",
+        /* Products, not services. kaveo and Aegis run inside the client's own
+           environment. Vectasec's control plane is hosted (an optional
+           Collector keeps credentials in the client's network), so never
+           describe all three as self-hosted. */
+        label: "Cloud & AI security products we build",
         items: [
           "kaveo. Cloud security posture management for AWS, Azure, GCP and Kubernetes. Runs read-only inside your own account, so no configuration or log data leaves it.",
-          "Vectasec. Middleware security for the layer between services. Audits API gateways, message brokers and service meshes for authentication gaps, over-broad routing and policy drift.",
-          "Aegis. A gateway for MCP tool calls, adding authentication, role-based authorization, threat filtering and rate limiting, with a tamper-evident audit trail.",
+          "Vectasec. Integration security for the layer between services. Audits API gateways, message brokers and service meshes for authentication gaps, over-broad routing and policy drift.",
+          "Aegis. AI agent security: a gateway for MCP tool calls, adding authentication, role-based authorization, threat filtering and rate limiting, with a tamper-evident audit trail.",
           "Every finding cites the stored observation that produced it, so auditors get evidence rather than dashboard screenshots."
         ]
       },
@@ -1637,8 +1640,8 @@ const capabilityStages: {
         ],
         products: [
           { name: "kaveo", blurb: "Cloud security posture management, read-only, inside your own account." },
-          { name: "Vectasec", blurb: "Middleware security for API gateways, brokers and service meshes." },
-          { name: "Aegis", blurb: "Authenticated, audited gateway for MCP tool calls." }
+          { name: "Vectasec", blurb: "Integration security for API gateways, brokers and service meshes." },
+          { name: "Aegis", blurb: "AI agent security: an authenticated, audited gateway for MCP tool calls." }
         ]
       }
     ]

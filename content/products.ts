@@ -657,7 +657,7 @@ export const productMeta: ProductMeta[] = [
   {
     slug: "vectasec",
     name: "Vectasec",
-    category: "Middleware Security",
+    category: "Integration Security",
     stage: "Analyze",
     highlights: [
       { label: "Coverage", value: "Gateways · brokers · meshes" },
@@ -669,7 +669,7 @@ export const productMeta: ProductMeta[] = [
   {
     slug: "aegis",
     name: "Aegis",
-    category: "MCP Gateway Security",
+    category: "AI Agent Security",
     stage: "Respond",
     highlights: [
       { label: "Policy", value: "Allow, deny or approve per tool" },

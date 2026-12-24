@@ -53,7 +53,7 @@ const STAGES: Stage[] = [
     ],
     tool: "Vectasec",
     toolBlurb:
-      "Middleware security for the layer between services. Catches authentication gaps, over-broad routing and policy drift between environments."
+      "Integration security for the layer between services. Catches authentication gaps, over-broad routing and policy drift between environments."
   },
   {
     key: "respond",
@@ -70,7 +70,7 @@ const STAGES: Stage[] = [
     ],
     tool: "Aegis",
     toolBlurb:
-      "An authenticated, audited gateway in front of your MCP servers: role-based authorization, threat filtering, rate limiting and a hash-chained audit log."
+      "AI agent security: an authenticated, audited gateway in front of your MCP servers, with role-based authorization, threat filtering, rate limiting and a hash-chained audit log."
   },
   {
     key: "predict",

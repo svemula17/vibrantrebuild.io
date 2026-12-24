@@ -237,15 +237,16 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         </div>
 
         {/* Cybersecurity leads with its own tooling and the numbers that make
-            the "nothing leaves your account" claim concrete. Per the canvas. */}
+            the "nothing leaves your account" claim concrete. Per the canvas.
+            That claim is kaveo's alone: Vectasec's control plane is hosted. */}
         {service.slug === "cybersecurity" && (
           <>
             <div className="cy-prodstrip mt-8">
               <span className="cy-prodlabel">Our own tools</span>
               {[
                 ["kaveo", "Cloud security posture", "#product-kaveo"],
-                ["Vectasec", "Middleware security", "#product-vectasec"],
-                ["Aegis", "MCP gateway", "#product-aegis"]
+                ["Vectasec", "Integration security", "#product-vectasec"],
+                ["Aegis", "AI agent security", "#product-aegis"]
               ].map(([name, kind, href]) => (
                 <Link key={name} href={href} className="cy-prod">
                   <b>{name}</b>
@@ -259,7 +260,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 ["24\u00d77", "Managed SOC coverage, not business hours"],
                 ["4", "Frameworks we carry clients through: SOC 2, HIPAA, PCI, CMMC"],
                 [`${yearsInBusiness}+`, "Years delivering under change control, founder-led"],
-                ["0", "Bytes of configuration or log data leaving your account"]
+                ["0", "Bytes of configuration or log data kaveo sends to a vendor by default"]
               ].map(([n, label]) => (
                 <div key={label}>
                   <dt>{n}</dt>

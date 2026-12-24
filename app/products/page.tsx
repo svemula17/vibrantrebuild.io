@@ -7,12 +7,15 @@ import { ProductSection } from "@/components/products/product-section";
 import { getProductStory, productMeta } from "@/content/products";
 
 export const metadata: Metadata = pageMeta({
-  title: "Our Security Products: kaveo, Vectasec and Aegis",
+  // 60 characters with the " | Vibrant Inc" suffix, so the brand is not cut.
+  title: "Cloud & AI Security: kaveo, Vectasec and Aegis",
   description:
-    "Three security products built by Vibrant's own engineers: kaveo for cloud security posture, Vectasec for middleware security, and Aegis for MCP gateway security. Read-only, evidence-backed, and run inside your own environment.",
+    "Cloud and AI security products built by Vibrant: kaveo for cloud posture, Vectasec for integration security, Aegis for AI agents. Evidence behind every finding.",
   path: "/products"
 });
 
+/* Each line is that product's own headline, so the link reads the same as the
+   section it lands on, and claims no more than the product copy does. */
 const LINES: Record<string, string> = {
   kaveo: "Cloud posture that stays inside your perimeter.",
   vectasec: "Posture for the systems between your services.",
@@ -51,7 +54,7 @@ export default function ProductsPage() {
 
       <ProductsHeroVideo>
         <h1 id="products-heading" className="pv-hero-heading">
-          Security products that run inside your estate, <span>not ours.</span>
+          Cloud &amp; AI security <span>you can prove.</span>
         </h1>
       </ProductsHeroVideo>
 
@@ -59,22 +62,34 @@ export default function ProductsPage() {
       <section className="section sec-tight">
         <div className="container grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,24rem)_1fr] lg:items-start">
           <div>
-            <p className="eyebrow">Built by Vibrant</p>
+            <p className="eyebrow">Cloud &amp; AI Security</p>
             <h2 className="mt-3">One spine, three tools.</h2>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/contact" className="btn-primary">Request a walkthrough&nbsp;&rarr;</Link>
             </div>
           </div>
           <div className="space-y-4">
-            <p className="text-muted">
-              Most security vendors ask you to ship configuration, logs and telemetry to their
-              cloud. Ours do not. kaveo, Vectasec and Aegis deploy inside your own environment,
-              read without writing, and every finding cites the observation that produced it.
+            <p className="text-lg font-medium leading-relaxed text-navy-700 [text-wrap:pretty]">
+              A suite of security products for your cloud, the integrations that connect it, and
+              the AI agents that act on it. Every finding and every decision comes with evidence
+              you can check.
             </p>
-            <p className="text-muted">
-              Each product sits at a different layer: the cloud, the systems between your services,
-              and the agents calling your tools. They are useful on their own and they compose, so
-              you can start at the layer that hurts most rather than buying a platform up front.
+            {/* Deployment is stated per product on purpose. kaveo and Aegis are
+                self-hosted; Vectasec's control plane is hosted (its own FAQ
+                below says so), so "all three run inside your environment"
+                would be false. */}
+            <p className="text-muted [text-wrap:pretty]">
+              Most security vendors ask you to ship configuration, logs and telemetry to their
+              cloud. kaveo and Aegis do not: they deploy inside your own environment. Vectasec has
+              a hosted control plane; it reads your integration layer with read-only calls, and an
+              optional Collector keeps credentials inside your network. All three products are
+              built by our own engineers.
+            </p>
+            <p className="text-muted [text-wrap:pretty]">
+              Each product sits at a different layer: the cloud, the integrations between your
+              services, and the AI agents calling your tools. They are useful on their own and
+              they compose, so you can start at the layer that hurts most rather than buying a
+              platform up front.
             </p>
             <ol className="pd-spine">
               {products.map(({ meta }, i) => (

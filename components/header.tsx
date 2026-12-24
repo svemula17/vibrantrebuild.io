@@ -522,8 +522,8 @@ export function Header() {
                       <ul className="mt-2.5 space-y-1.5">
                         {[
                           ["kaveo", "Cloud security posture", "/products#kaveo"],
-                          ["Vectasec", "Middleware security", "/products#vectasec"],
-                          ["Aegis", "MCP gateway", "/products#aegis"]
+                          ["Vectasec", "Integration security", "/products#vectasec"],
+                          ["Aegis", "AI agent security", "/products#aegis"]
                         ].map(([name, kind, href]) => (
                           <li key={name}>
                             <Link

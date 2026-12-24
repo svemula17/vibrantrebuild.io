@@ -271,8 +271,8 @@ SERVICES = [
 # homepage and the cybersecurity page; the brochure had no mention of them.
 PRODUCTS = [
     ("kaveo",    "Cloud security posture management, read-only, inside your own account."),
-    ("Vectasec", "Middleware security for API gateways, brokers and service meshes."),
-    ("Aegis",    "Authenticated, audited gateway for MCP tool calls."),
+    ("Vectasec", "Integration security for API gateways, brokers and service meshes."),
+    ("Aegis",    "AI agent security: an authenticated, audited gateway for MCP tool calls."),
 ]
 
 
@@ -342,7 +342,7 @@ def service_page(idx, slug, band_img, page_no):
     # named none of them.
     if slug == "cybersecurity":
         y -= 18
-        eyebrow(M, y, "Security products we build", size=8.5, track=1.8)
+        eyebrow(M, y, "Cloud & AI security products we build", size=8.5, track=1.8)
         y -= 16
         for name, blurb in PRODUCTS:
             c.setFont(FB, 10)
@@ -425,7 +425,7 @@ iy = 178
 eyebrow(M, iy + 44, "Inside")
 c.setFont(F, 9.5)
 c.setFillColor(MUTED)
-c.drawString(M, iy + 22, "Seven capabilities, one page each  ·  Security products we build  ·  The VIBRANT Method")
+c.drawString(M, iy + 22, "Seven capabilities, one page each  ·  Cloud & AI security products  ·  The VIBRANT Method")
 c.drawString(M, iy + 6, "AI Shield platform  ·  Client outcomes  ·  Leadership and offices")
 
 gradient(0, 0, W, 110)

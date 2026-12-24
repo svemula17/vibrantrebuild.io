@@ -760,9 +760,10 @@
 .fw-prods { margin-top: 16px; padding-top: 14px; border-top: 1px solid #E7E3DE; }
 .fw-plist { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .fw-plist li { font-size: 0.75rem; line-height: 1.45; color: #57534E; }
+/* Product names keep their own case: kaveo is always lowercase. */
 .fw-plist b {
-  display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #A33315; margin-bottom: 2px;
+  display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+  color: #A33315; margin-bottom: 2px;
 }
 .fw.is-in .fw-head { transform-origin: left center; }
 .fw.is-in .fw-head { animation: fw-rule-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -871,7 +872,7 @@
       column-gap: 28px; row-gap: 22px; margin: 0; padding-top: 28px; border-top: 2px solid rgba(200, 64, 26, 0.18);}
 .cy-band div {display: flex; flex-direction: column; gap: 6px;}
 .cy-band dt {font-size: 2.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #A33315;}
-.cy-band dd {margin: 0; font-size: 0.8125rem; line-height: 1.45; color: #57534E;}
+.cy-band dd {margin: 0; font-size: 0.8125rem; line-height: 1.45; color: #57534E; text-wrap: pretty;}
 .cy-seg {display: inline-flex; border: 1px solid #E7E3DE; background: #fff; border-radius: 999px; padding: 4px; gap: 2px;}
 .cy-segopt {appearance: none; border: 0; cursor: pointer; border-radius: 999px;
       padding: 8px 18px; font-size: 13px; font-weight: 600; color: #57534E; background: transparent;
@@ -1636,7 +1637,9 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
   padding: 10px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
   text-transform: uppercase; color: #57534E; border-bottom: 2px solid #1A1512;
 }
-.pv-table thead th:nth-child(2) { color: #A33315; }
+/* The second column is headed by a product name, which keeps its own case
+   (kaveo is always lowercase). */
+.pv-table thead th:nth-child(2) { color: #A33315; text-transform: none; font-size: 12px; letter-spacing: 0.02em; }
 .pv-table tbody tr { border-bottom: 1px solid var(--line, #E7E3DE); vertical-align: top; }
 .pv-table tbody th { width: 22%; padding: 14px; font-size: 0.9375rem; font-weight: 600; color: #1A1512; }
 .pv-table td { width: 39%; padding: 14px; font-size: 0.9375rem; line-height: 1.55; color: #57534E; }
@@ -1652,6 +1655,7 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
     content: attr(data-label); display: block; margin-bottom: 2px;
     font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #57534E;
   }
+  .pv-table td:nth-child(2)::before { text-transform: none; font-size: 12px; letter-spacing: 0.02em; }
 }
 
 .pv-faq { margin: 0; }

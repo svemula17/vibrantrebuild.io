@@ -5,8 +5,9 @@ import { useEffect, useRef } from "react";
 /* Three product cards: illustration, then heading, then two lines.
    The illustrations are inline SVG rather than screenshots, because there are no
    product screenshots to use and a placeholder image would be worse than a
-   diagram that actually explains the shape of the thing. Each one draws the same
-   idea the copy makes: the product sits inside the client's own boundary. */
+   diagram that actually explains the shape of the thing. kaveo's and Aegis's
+   draw the product inside the client's own boundary; Vectasec's draws the layer
+   it audits, because its control plane is hosted and it is not self-hosted. */
 
 const STROKE = "#C8401A";
 const INK = "#292420";
@@ -54,7 +55,7 @@ export function KaveoArt() {
 export function VectasecArt() {
   return (
     <svg viewBox="0 0 340 150" className="w-full h-auto" role="img"
-         aria-label="Services connecting through an audited middleware layer of API gateways, message brokers and service meshes.">
+         aria-label="Services connecting through an audited integration layer of API gateways, message brokers and service meshes.">
       {[0, 1, 2].map((i) => (
         <g key={`l${i}`}>
           <rect x="10" y={24 + i * 38} width="58" height="26" rx="6" fill="#fff" stroke={LINE} strokeWidth="1.5" />
@@ -136,7 +137,7 @@ export const PRODUCTS = [
     art: <VectasecArt />,
     slug: "vectasec",
     name: "Vectasec",
-    kind: "Middleware security",
+    kind: "Integration security",
     short: "API · Mesh",
     heading: "Security for the layer between services",
     body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches authentication gaps, over-broad routing and policy drift between environments."
@@ -145,8 +146,8 @@ export const PRODUCTS = [
     art: <AegisArt />,
     slug: "aegis",
     name: "Aegis",
-    kind: "MCP gateway",
-    short: "AuthN · AuthZ · Audit",
+    kind: "AI agent security",
+    short: "MCP gateway",
     heading: "Every tool call authenticated and logged",
     body: "A gateway in front of your MCP servers adding authentication, role-based authorization, threat filtering and rate limiting. Writes a hash-chained audit log you can verify independently."
   }
@@ -311,12 +312,13 @@ export function SecurityProducts() {
 
       <div className="container relative">
         <div className="max-w-2xl">
-          <p className="eyebrow">Security products we build</p>
-          <h2 className="mt-3">kaveo, Vectasec and Aegis. Tools that run inside your estate, not ours.</h2>
+          <p className="eyebrow">Cloud &amp; AI security products</p>
+          <h2 className="mt-3 [text-wrap:balance]">kaveo, Vectasec and Aegis. Security you can prove, from the cloud to the agent.</h2>
           <p className="mt-4 text-muted">
-            Three products built by our own engineers, for teams who cannot ship telemetry to a
-            vendor cloud. Every finding cites the stored observation that produced it, so auditors
-            get evidence rather than dashboard screenshots.
+            A suite of security products for your cloud, the integrations that connect it, and
+            the AI agents that act on it. All three products are built by our own engineers. Every finding
+            cites the stored observation that produced it, so auditors get evidence rather than
+            dashboard screenshots.
           </p>
           <Link href="/products" className="btn-primary mt-6">
             Explore the products&nbsp;&rarr;
