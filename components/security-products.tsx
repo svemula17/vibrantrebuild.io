@@ -13,21 +13,29 @@ const STROKE = "#C8401A";
 const INK = "#292420";
 const LINE = "#E7E3DE";
 
-/** kaveo: three clouds collected read-only into a boundary that nothing leaves. */
+/** kaveo: AWS in depth and two early clouds (drawn dashed and lighter), read
+    read-only into the customer's environment; nothing leaves it by default. */
 export function KaveoArt() {
   return (
     <svg viewBox="0 0 340 150" className="w-full h-auto" role="img"
-         aria-label="Cloud accounts (AWS in depth, Azure and GCP early) feeding a read-only collector inside your own boundary, with findings staying inside it.">
+         aria-label="Cloud accounts (AWS in depth; Azure and GCP early) feeding a read-only collector inside your own environment, with findings staying inside it by default.">
       <rect x="150" y="14" width="176" height="122" rx="10" fill="#FDF3EE" stroke={STROKE} strokeWidth="1.5" strokeDasharray="5 4" />
-      <text x="238" y="32" textAnchor="middle" fontSize="8.5" fill={STROKE} fontWeight="700" letterSpacing="0.8">YOUR ACCOUNT</text>
+      <text x="238" y="32" textAnchor="middle" fontSize="8.5" fill={STROKE} fontWeight="700" letterSpacing="0.8">YOUR ENVIRONMENT</text>
 
-      {["AWS", "Azure", "GCP"].map((c, i) => (
-        <g key={c}>
-          <rect x="12" y={26 + i * 36} width="66" height="26" rx="6" fill="#fff" stroke={LINE} strokeWidth="1.5" />
-          <text x="45" y={43 + i * 36} textAnchor="middle" fontSize="10" fill={INK} fontWeight="600">{c}</text>
-          <path className="sp-wire" d={`M78 ${39 + i * 36} H112 Q120 ${39 + i * 36} 120 75 V75`} fill="none" stroke={STROKE} strokeWidth="1.4" opacity="0.55" />
-        </g>
-      ))}
+      {/* AWS is the cloud kaveo covers in depth, so it is the solid box. Azure
+          and GCP are early: dashed and lighter. A text tag would render at
+          under 5px on the homepage card, so the mark carries it. */}
+      {["AWS", "Azure", "GCP"].map((c, i) => {
+        const deep = i === 0;
+        return (
+          <g key={c} opacity={deep ? 1 : 0.62}>
+            <rect x="12" y={26 + i * 36} width="66" height="26" rx="6" fill="#fff"
+                  stroke={deep ? STROKE : "#A8A29E"} strokeWidth="1.5" strokeDasharray={deep ? undefined : "3 3"} />
+            <text x="45" y={43 + i * 36} textAnchor="middle" fontSize="10" fill={INK} fontWeight={deep ? 700 : 500}>{c}</text>
+            <path className="sp-wire" d={`M78 ${39 + i * 36} H112 Q120 ${39 + i * 36} 120 75 V75`} fill="none" stroke={STROKE} strokeWidth="1.4" opacity={deep ? 0.9 : 0.55} />
+          </g>
+        );
+      })}
       <path className="sp-wire" d="M120 75 H150" fill="none" stroke={STROKE} strokeWidth="1.6" />
       {/* Two lines: the gap between the junction (x=120) and the boundary
           (x=150) is 30 units, and "READ ONLY" on one line needs about 45, so
@@ -144,7 +152,7 @@ export const PRODUCTS = [
     kind: "Integration security",
     short: "API · Mesh",
     heading: "Security for the layer between services",
-    body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches plaintext listeners, missing authorizers, wildcard grants and default accounts, with the evidence behind each."
+    body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches plaintext listeners, brokers with no authorizer, wildcard grants and default accounts, with the evidence behind each."
   },
   {
     art: <AegisArt />,
@@ -153,7 +161,7 @@ export const PRODUCTS = [
     kind: "AI agent security",
     short: "MCP gateway",
     heading: "Every tool call authenticated and logged",
-    body: "A gateway in front of your MCP servers adding authentication, role-based authorization, threat filtering and rate limiting. Writes a hash-chained audit log you can verify independently."
+    body: "A gateway in front of your MCP servers adding authentication, role-based authorization, threat filtering and rate limiting. Writes a hash-chained audit log you can verify on demand."
   }
 ];
 
@@ -166,7 +174,7 @@ const FACTS: Record<string, { stage: string; facts: string[] }> = {
     facts: [
       "Read-only role, deployed inside your own account",
       "AWS in depth; Azure, GCP and Kubernetes early",
-      "Findings become dated, cited evidence artifacts",
+      "Each finding links to the stored observations behind it",
       "No vendor egress by default: no configuration, no logs, no telemetry"
     ]
   },
@@ -174,7 +182,7 @@ const FACTS: Record<string, { stage: string; facts: string[] }> = {
     stage: "Runs at the Analyze stage",
     facts: [
       "API gateways, message brokers and service meshes",
-      "Plaintext listeners and missing authorizers surfaced",
+      "Plaintext listeners and brokers with no authorizer surfaced",
       "Wildcard grants and default accounts flagged",
       "The layer most scanners never look at"
     ]
@@ -349,7 +357,7 @@ export function SecurityProducts() {
               </div>
               <h3 className="mt-2 text-xl font-semibold text-navy-700 leading-snug">{p.heading}</h3>
               <p className="mt-3 text-base text-muted leading-relaxed">{p.body}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 group-hover:gap-2.5 transition-all">
+              <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 group-hover:gap-2.5 transition-all">
                 More about {p.name}&nbsp;&rarr;
               </span>
             </Link>

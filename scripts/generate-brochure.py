@@ -270,7 +270,7 @@ SERVICES = [
 # Printed on the Cybersecurity page only. The site carries these on the
 # homepage and the cybersecurity page; the brochure had no mention of them.
 PRODUCTS = [
-    ("kaveo",    "Cloud security posture management, read-only, inside your own account."),
+    ("kaveo",    "Cloud security posture management, read-only, inside your own environment."),
     ("Vectasec", "Integration security for API gateways, brokers and service meshes."),
     ("Aegis",    "AI agent security: an authenticated, audited gateway for MCP tool calls."),
 ]
