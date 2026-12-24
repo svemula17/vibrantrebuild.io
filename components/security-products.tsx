@@ -17,7 +17,7 @@ const LINE = "#E7E3DE";
 export function KaveoArt() {
   return (
     <svg viewBox="0 0 340 150" className="w-full h-auto" role="img"
-         aria-label="AWS, Azure and GCP accounts feeding a read-only collector inside your own boundary, with findings staying inside it.">
+         aria-label="Cloud accounts (AWS in depth, Azure and GCP early) feeding a read-only collector inside your own boundary, with findings staying inside it.">
       <rect x="150" y="14" width="176" height="122" rx="10" fill="#FDF3EE" stroke={STROKE} strokeWidth="1.5" strokeDasharray="5 4" />
       <text x="238" y="32" textAnchor="middle" fontSize="8.5" fill={STROKE} fontWeight="700" letterSpacing="0.8">YOUR ACCOUNT</text>
 
@@ -123,6 +123,10 @@ export function AegisArt() {
   );
 }
 
+/* Every claim below is checked against content/products.ts, which is the
+   products' own copy. In particular: kaveo is deep on AWS and early elsewhere,
+   its "nothing leaves" holds by default (optional integrations are off until
+   configured), and Vectasec's findings are the ones its copy names. */
 export const PRODUCTS = [
   {
     art: <KaveoArt />,
@@ -130,8 +134,8 @@ export const PRODUCTS = [
     name: "kaveo",
     kind: "Cloud security posture",
     short: "CSPM",
-    heading: "Posture that never leaves your account",
-    body: "Finds misconfigurations across AWS, Azure, GCP and Kubernetes through a read-only role inside your own environment. No configuration or log data is shipped to a vendor cloud."
+    heading: "Cloud posture that stays inside your perimeter",
+    body: "Scans AWS in depth, with early Azure, GCP and Kubernetes coverage, using read-only access from inside your own environment. By default, no configuration or log data is shipped to a vendor cloud."
   },
   {
     art: <VectasecArt />,
@@ -140,7 +144,7 @@ export const PRODUCTS = [
     kind: "Integration security",
     short: "API · Mesh",
     heading: "Security for the layer between services",
-    body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches authentication gaps, over-broad routing and policy drift between environments."
+    body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches plaintext listeners, missing authorizers, wildcard grants and default accounts, with the evidence behind each."
   },
   {
     art: <AegisArt />,
@@ -161,17 +165,17 @@ const FACTS: Record<string, { stage: string; facts: string[] }> = {
     stage: "Runs at the Detect stage",
     facts: [
       "Read-only role, deployed inside your own account",
-      "AWS, Azure, GCP and Kubernetes in one view",
+      "AWS in depth; Azure, GCP and Kubernetes early",
       "Findings become dated, cited evidence artifacts",
-      "Nothing egresses: no configuration, no logs, no telemetry"
+      "No vendor egress by default: no configuration, no logs, no telemetry"
     ]
   },
   Vectasec: {
     stage: "Runs at the Analyze stage",
     facts: [
       "API gateways, message brokers and service meshes",
-      "Authentication gaps and over-broad routing surfaced",
-      "Policy drift caught between environments",
+      "Plaintext listeners and missing authorizers surfaced",
+      "Wildcard grants and default accounts flagged",
       "The layer most scanners never look at"
     ]
   },

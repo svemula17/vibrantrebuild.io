@@ -36,7 +36,7 @@ const STAGES: Stage[] = [
     ],
     tool: "kaveo",
     toolBlurb:
-      "Posture management for AWS, Azure, GCP and Kubernetes through a read-only role in your own account. No configuration or log data leaves it."
+      "Posture management through a read-only role in your own account: AWS in depth, Azure, GCP and Kubernetes early. By default, no configuration or log data leaves it."
   },
   {
     key: "analyze",
@@ -53,7 +53,7 @@ const STAGES: Stage[] = [
     ],
     tool: "Vectasec",
     toolBlurb:
-      "Integration security for the layer between services. Catches authentication gaps, over-broad routing and policy drift between environments."
+      "Integration security for the layer between services. Catches plaintext listeners, missing authorizers, wildcard grants and default accounts, with the evidence behind each."
   },
   {
     key: "respond",

@@ -481,8 +481,8 @@ export const serviceCards: ServiceCard[] = [
            describe all three as self-hosted. */
         label: "Cloud & AI security products we build",
         items: [
-          "kaveo. Cloud security posture management for AWS, Azure, GCP and Kubernetes. Runs read-only inside your own account, so no configuration or log data leaves it.",
-          "Vectasec. Integration security for the layer between services. Audits API gateways, message brokers and service meshes for authentication gaps, over-broad routing and policy drift.",
+          "kaveo. Cloud security posture management: AWS in depth, with early Azure, GCP and Kubernetes coverage. Runs read-only inside your own environment, so by default no configuration or log data leaves it.",
+          "Vectasec. Integration security for the layer between services. Audits API gateways, message brokers and service meshes for plaintext listeners, missing authorizers, wildcard grants and default accounts.",
           "Aegis. AI agent security: a gateway for MCP tool calls, adding authentication, role-based authorization, threat filtering and rate limiting, with a tamper-evident audit trail.",
           "Every finding cites the stored observation that produced it, so auditors get evidence rather than dashboard screenshots."
         ]

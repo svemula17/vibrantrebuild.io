@@ -396,7 +396,7 @@ export const industries: Industry[] = [
     summary:
       "ERP, analytics, and security for energy operators running field assets, OT networks, and IT systems that all answer to the same regulator.",
     metaDescription:
-      "Energy technology consulting from Vibrant Inc: asset and maintenance ERP, operations analytics, Security and compliance reporting, and compliance reporting workflows.",
+      "Energy technology consulting from Vibrant Inc: asset and maintenance ERP, operations analytics, security, and compliance reporting workflows.",
     intro: [
       "Energy runs on assets that outlast the software written to manage them. A turbine, a substation, or a pipeline segment stays in service long after the control system watching it goes out of support, and the operational technology around it was never meant to share a network with email and ERP. Add crews working where connectivity is poor and regulators who expect safety and environmental records on demand, and an ordinary IT project picks up a second set of rules.",
       "We work the IT side of that line and respect the OT side of it. That means maintenance and asset data in an ERP field crews will actually use, operations data landed in one place where planners and executives read the same numbers, identity and monitoring controls built for a network full of contractors and remote sites, and compliance reporting that assembles itself from the systems of record instead of a spreadsheet built the week before an audit."

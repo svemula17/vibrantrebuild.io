@@ -26,7 +26,7 @@ import anniversary from "@/assets/anniversary.png";
 export const metadata: Metadata = pageMeta({
   title: "About Us: Enterprise Experience, Founder-Led Since 2000",
   description:
-    "Vibrant Inc is an IT services and solutions company helping businesses transform, modernize, and manage their technology environments, with a focus on cybersecurity, ERP modernization and digital transformation.",
+    "Vibrant Inc is an IT services and solutions company that helps businesses modernize and manage technology: cybersecurity, ERP and digital transformation.",
   path: "/about"
 });
 
