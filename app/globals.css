@@ -1350,114 +1350,277 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 }
 
 /* ── /products ────────────────────────────────────────────────────────────
-   One page for all three products. The hero is a film; the sections below it
-   carry the product owner's copy. Entrance motion is gated on .is-armed, which
-   JavaScript adds, so nothing here is ever hidden without it. */
+   One page for all three products: a dark hero that is the chooser, a bar
+   that keeps the three names on screen, then one brief per product. Nothing
+   here is ever hidden without script; the only collapsed content is native
+   <details>. */
 
-/* Hero. The film is the background of the whole band: full width at its own
-   16:9, object-fit: contain, so no part of the frame is ever cropped. Its
-   cards pan off the left and right edges and its captions sit bottom-left, so
-   a cover-fit or a narrower frame would cut them. The ground is the film's own
-   (#F2F2F2, sampled from every frame), so on a screen shorter than 16:9 the
-   band just continues below the fold instead of letterboxing. */
-.pv-hero {
-  --pv-ground: #f2f2f2;
-  position: relative;
-  background: var(--pv-ground);
-  color-scheme: light;
-}
-.pv-hero-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: var(--pv-ground);
-}
-.pv-hero-media {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: var(--pv-ground);
-}
-/* Phones: the frame at full width, then the sentence under it. */
-.pv-hero-copy {
-  position: relative;
-  z-index: 2;
-  padding: 18px 20px 26px;
-  text-align: center;
-}
-.pv-hero-heading {
-  margin: 0 auto;
-  max-width: none;
-  color: #1A1512;                 /* 15.9:1 on #F2F2F2 */
-  font-size: clamp(1.5rem, 6.2vw, 2.1rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.pv-hero-heading span { color: #A33315; }   /* 6.2:1 on #F2F2F2 */
-/* An opaque chip on the film's own ground, so the label never sits on a line
-   of the drawing. */
-.pv-hero-pause {
-  /* Phones: under the heading, so nothing at all sits on the film. */
-  position: relative;
-  z-index: 3;
-  margin: -10px auto 22px;
-  display: flex;
-  width: max-content;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border: 1px solid rgba(26, 21, 18, 0.22);
-  border-radius: 999px;
-  background: var(--pv-ground);
-  color: #1A1512;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-}
-.pv-hero-pause:hover { border-color: rgba(26, 21, 18, 0.5); }
-.pv-hero-pause:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; }
-@media (min-width: 768px) {
-  /* One line across the top of the frame. The cut's layer labels start about
-     13% down and its cards below them, so a single line in the top 11% stays
-     clear until the cut's own closing headline arrives. */
-  .pv-hero-copy {
-    position: absolute;
-    inset: clamp(12px, 2.4vw, 40px) 0 auto;
-    padding: 0 24px;
-    transition: opacity 0.6s var(--ease-brand), visibility 0s linear 0s;
-  }
-  /* From tablet up the frame is tall enough that a chip in its empty
-     bottom-right corner covers none of the drawing. */
-  .pv-hero-pause {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    margin: 0;
-  }
-  .pv-hero-copy[data-finale="true"] {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.6s var(--ease-brand), visibility 0s linear 0.6s;
-  }
-  .pv-hero-heading {
-    font-size: clamp(20px, 2.75vw, 46px);
-    line-height: 1.06;
-    white-space: nowrap;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pv-hero-copy { transition: none; }
-}
+/* Heights of the two sticky layers, defined once. The header's own come from
+   components/header.tsx (h-[72px] md:h-20 lg:h-[92px]); keep the two in step,
+   units included: md:h-20 is 5rem, so it grows with the reader's text size,
+   and at 80px the bar slid under the header when it did. */
+:root { --hdr-h: 72px; --pd-bar-h: 44px; }
+@media (min-width: 768px) { :root { --hdr-h: 5rem; --pd-bar-h: 52px; } }
+@media (min-width: 1024px) { :root { --hdr-h: 92px; } }
 
-/* Product sections */
-.pv-head { display: grid; gap: 1.25rem; }
+/* Anything scrolled to (a fragment link, a focused control) lands below the
+   header and the bar instead of under them. The offset sits on the things
+   scrolled to, not on the scrollport: scroll-padding on html also covers the
+   sticky header and the bar themselves, so focusing a link inside either one
+   scrolled the page by half a screen per Tab. */
+.pb, .pb-row, .pb :is(a, summary, pre, button) { scroll-margin-top: calc(var(--hdr-h) + var(--pd-bar-h) + 12px); }
+/* The first brief starts exactly where the bar comes to rest, so no strip of
+   the hero is left showing between the header and the bar. */
+.pd-bar + .pb { scroll-margin-top: calc(var(--hdr-h) + var(--pd-bar-h)); }
+/* Outside the stack only the header is above a control. Separate rules: a
+   browser without :has() drops the whole rule it appears in. */
+.pd-hero a, .pd-stack ~ section a { scroll-margin-top: calc(var(--hdr-h) + 12px); }
+main:has(.pd-bar) { scroll-margin-top: var(--hdr-h); }
+body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) + 12px); }
+
+/* Hero: the chooser. */
+.pd-hero { padding: 36px 0 40px; }
+@media (min-width: 768px) { .pd-hero { padding: 44px 0; } }
+@media (min-width: 1024px) { .pd-hero { padding: 36px 0 44px; } }
+.pd-hero-top { display: grid; gap: 18px; }
 @media (min-width: 1024px) {
-  .pv-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
+  .pd-hero-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: end; }
+}
+/* White is set here: .is-dark only recolours h2 and h3. #F0A17E is 8.8:1 on
+   the navy ground. */
+.pd-hero-h1 {
+  margin: 12px 0 0; max-width: none; color: #fff;
+  font-size: clamp(2rem, 0.9rem + 2.75vw, 3rem); font-weight: 700;
+  line-height: 1.06; letter-spacing: -0.03em;
+}
+.pd-hero-h1 span { display: block; color: #F0A17E; }
+/* The eyebrow sits on the wash, which lifts the ground enough to take the
+   site's #E05A1F under 4.5:1 from about 600px wide. #F0A17E is 6.7:1 there.
+   Same specificity as `.is-dark .eyebrow`; this one wins by coming later. */
+.pd-hero .eyebrow { color: #F0A17E; }
+/* Nothing in the hero moves unprompted. The schematics rest fully drawn and
+   a door's own lines run only while it is pointed at or focused, so there is
+   no looping motion that a visitor cannot stop. */
+.pd-hero .sp-wash, .pd-hero:hover .sp-dots { animation: none; }
+.pd-hero.is-in .pd-door:not(:hover):not(:focus-within) :is(.sp-wire, .sp-row, .sp-block, .sp-pulse rect) { animation: none; }
+.pd-hero-lead { margin: 0; max-width: 56ch; font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
+@media (min-width: 768px) { .pd-hero-lead { font-size: 1.125rem; } }
+.pd-hero-cta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.pd-hero-cta p { margin: 0; font-size: 0.875rem; line-height: 1.4; color: rgba(255, 255, 255, 0.72); }
+
+/* The three doors. Their own class, not .sp-card: .sp-card can be armed to
+   opacity 0 by the homepage band's entrance, and a door must never be hidden. */
+.pd-doors { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.pd-door {
+  position: relative; display: grid; gap: 12px 24px; padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+.pd-door:hover { border-color: rgba(224, 90, 31, 0.6); background: rgba(255, 255, 255, 0.08); }
+.pd-door-art { display: none; }
+/* A grid, not a positioned box: the name's stretched hit area has to resolve
+   against the door itself, so nothing between the two may be positioned. */
+.pd-door-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.pd-door-id > p { grid-column: 1; }
+/* Two classes on these three: `.is-dark p` is (0,1,1) and would recolour them. */
+.pd-door .pd-door-tag {
+  margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.72);
+}
+.pd-door-tag span { color: #F0A17E; }
+.pd-door-name { margin: 6px 0 0; font-size: 1.625rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+/* Focus scrolls the link into view, and the link is only the name. The
+   margins are the door's own extent around it, so the whole door and its
+   focus outline come into view, not the name alone under the header. */
+.pd-door-name a { color: #F0A17E; scroll-margin-block: calc(var(--hdr-h) + 4rem) 12.5rem; }
+/* The link's hit area is the whole door. */
+.pd-door-name a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+/* The site's ring is a box-shadow, so `outline: none` alone left it boxed
+   round the name inside the door's own outline. */
+.pd-door-name a:focus-visible { outline: none; box-shadow: none; }
+.pd-door-name a:focus-visible::after { outline: 3px solid #F0A17E; outline-offset: 3px; }
+.pd-door .pd-door-kind {
+  margin: 6px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.72);
+}
+.pd-door-line { margin: 0; font-size: 0.90625rem; line-height: 1.5; }
+.pd-door .pd-door-chip {
+  display: inline-block; margin: 10px 0 0; padding: 4px 10px;
+  border: 1px solid rgba(224, 90, 31, 0.4); border-radius: 999px;
+  background: rgba(224, 90, 31, 0.16);
+  font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: 0.02em; color: #F0A17E;
+}
+/* The arrow says "this goes down the page". 3.3:1 ring, white glyph. */
+.pd-door-go {
+  grid-column: 2; grid-row: 1 / span 3; pointer-events: none;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; color: #fff;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+.pd-door:hover .pd-door-go { border-color: #F0A17E; background: rgba(224, 90, 31, 0.28); transform: translateY(2px); }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  /* Both tracks shrink: a fixed first column left the sentence 30px wide at
+     200% text size. */
+  .pd-door { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; padding: 18px 68px 18px 20px; }
+  .pd-door-name a { scroll-margin-block: calc(var(--hdr-h) + 4rem) 4.5rem; }
+  /* In a row the arrow closes the row, not the name block. */
+  .pd-door-id { display: block; }
+  .pd-door-go { position: absolute; top: 50%; right: 20px; margin-top: -16px; }
+}
+@media (min-width: 1024px) {
+  .pd-doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+  .pd-door { display: flex; flex-direction: column; gap: 0; padding: 14px 14px 16px; }
+  .pd-door:hover { transform: translateY(-2px); }
+  /* The schematic sits on paper, as it does on the homepage. */
+  .pd-door-art {
+    display: block; padding: 10px 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 10px; background: #F7F5F2;
+  }
+  .pd-door-id { margin-top: 14px; }
+  .pd-door-name a { scroll-margin-block: calc(var(--hdr-h) + 14.25rem) 11rem; }
+  /* The chip is pinned to the foot of the door, so the three line up along
+     the row however long each sentence runs. */
+  .pd-door-body { margin-top: 10px; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+  .pd-door-line { margin-bottom: 10px; }
+  .pd-door .pd-door-chip { margin-top: auto; }
+}
+/* Room for two lines of category, so the three sentences start level when
+   one of them wraps (kaveo's does at these widths). */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .pd-door .pd-door-kind { min-height: 2lh; }
+}
+
+/* The product bar. Sticks under the site header for as long as .pd-stack
+   (the bar plus the three products) is on screen. */
+.pd-bar {
+  position: sticky; top: var(--hdr-h); z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--line, #E7E3DE);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+@supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .pd-bar { background: #fff; }
+}
+/* One pixel less than the variable: the bar's own bottom border makes up the rest. */
+.pd-bar-in { display: flex; align-items: stretch; justify-content: space-between; gap: 16px; height: calc(var(--pd-bar-h) - 1px); }
+.pd-bar ul { display: flex; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
+/* Sized by their names, and capped against the viewport, so the three do not
+   run into each other on a phone with the text size turned up. */
+.pd-bar li { display: flex; flex: 1 1 auto; min-width: 0; }
+.pd-bar li a {
+  position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 8px; white-space: nowrap; font-size: min(0.9375rem, 6vw); color: #1A1512;
+}
+.pd-bar li a b { font-weight: 700; letter-spacing: -0.01em; transition: color 0.15s; }
+.pd-bar li a span { display: none; font-size: 12px; color: #57534E; }
+.pd-bar li a::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px;
+  background: #C8401A; transform: scaleX(0); transition: transform 0.15s;
+}
+.pd-bar li a:hover b { color: #A33315; }
+.pd-bar li a:focus-visible { outline: 3px solid #C8401A; outline-offset: -3px; border-radius: 6px; box-shadow: none; }
+/* Which product you are in. With script, the bar follows the scroll. Without
+   it, the bar still marks the product the address points at. */
+.pd-bar li a[aria-current] b { color: #A33315; }
+.pd-bar li a[aria-current]::after { transform: scaleX(1); }
+body:has(#kaveo:target, #kaveo :target) .pd-bar:not(.is-live) a[href="#kaveo"] b,
+body:has(#vectasec:target, #vectasec :target) .pd-bar:not(.is-live) a[href="#vectasec"] b,
+body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"] b { color: #A33315; }
+body:has(#kaveo:target, #kaveo :target) .pd-bar:not(.is-live) a[href="#kaveo"]::after,
+body:has(#vectasec:target, #vectasec :target) .pd-bar:not(.is-live) a[href="#vectasec"]::after,
+body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::after { transform: scaleX(1); }
+.pd-bar-cta { display: none; white-space: nowrap; flex: none; }
+@media (min-width: 768px) {
+  .pd-bar ul { flex: 0 1 auto; gap: 4px; margin-left: -16px; }
+  .pd-bar li { flex: 0 0 auto; }
+  .pd-bar li a { padding: 0 16px; }
+  .pd-bar li a::after { left: 16px; right: 16px; }
+}
+/* The button and the sub-labels need room in text as well as in pixels: the
+   second condition is in em, so with the text size turned up they wait for a
+   wider window instead of wrapping over the product names. At the default
+   16px these are the same 768px and 1024px switch points. */
+@media (min-width: 768px) and (min-width: 48em) {
+  .pd-bar-cta { display: inline-flex; align-self: center; min-height: 36px; padding: 0 16px; font-size: 0.875rem; }
+}
+@media (min-width: 1024px) and (min-width: 64em) {
+  .pd-bar li { flex: 0 1 auto; }
+  .pd-bar li a { min-width: 0; }
+  .pd-bar li a b { flex: none; }
+  .pd-bar li a span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* On a very short screen two sticky layers would leave no room to read. */
+@media (max-height: 479px) {
+  .pd-bar { position: static; }
+  .pb, .pb-row, .pb :is(a, summary, pre, button) { scroll-margin-top: calc(var(--hdr-h) + 12px); }
+}
+
+/* One product brief. */
+.pb-head { display: grid; gap: 2rem; }
+.pb-facts { order: 2; }
+.pb-outcomes { order: 3; }
+@media (min-width: 1024px) {
+  .pb-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem 3.5rem; align-items: start; }
+  .pb-facts { order: 0; grid-column: 1 / -1; }
+  .pb-outcomes { order: 0; }
+}
+.pb-lock, .pb-outcomes { padding-top: 18px; border-top: 2px solid rgba(200, 64, 26, 0.18); }
+.pb-lock-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pb-lock-top .sp-built { margin-bottom: 0; }
+.pb-index { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #57534E; }
+.pb-index b { font-weight: 700; color: #A33315; }
+/* The name is the chapter marker: it is the section's h2 and the largest
+   thing in it, so the three products read apart with script off. */
+.pb-name {
+  margin: 14px 0 0; max-width: none;
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem); font-weight: 700;
+  line-height: 1; letter-spacing: -0.035em; color: #A33315;
+}
+.pb .sp-kind { min-height: 0; margin-top: 10px; }
+.pb-headline {
+  margin: 20px 0 0; max-width: 24ch;
+  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2rem); font-weight: 600;
+  line-height: 1.15; letter-spacing: -0.02em; color: #1A1512; text-wrap: balance;
+}
+.pb-sub { margin: 14px 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: #57534E; text-wrap: pretty; }
+@media (min-width: 768px) { .pb-sub { font-size: 1.0625rem; } }
+.pb-actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.pb-jump {
+  display: inline-block; padding: 10px 0;
+  font-size: 0.9375rem; font-weight: 600; color: #A33315;
+  text-decoration: underline; text-decoration-color: rgba(163, 51, 21, 0.35);
+  text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+.pb-jump:hover { text-decoration-color: currentColor; }
+.pb-jump:focus-visible { outline: 3px solid #C8401A; outline-offset: 3px; border-radius: 4px; box-shadow: none; }
+.pb-art {
+  margin-top: 1.75rem; max-width: 30rem; padding: 16px 18px;
+  border: 1px solid var(--line, #E7E3DE); border-radius: 12px; background: #fff;
+}
+@media (min-width: 1024px) { .pb-art { display: none; } }
+
+.pb-h3 {
+  margin: 0.5rem 0 0; max-width: none;
+  font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: #1A1512;
+}
+.pb-outcomes ul { list-style: none; margin: 1.1rem 0 0; padding: 0; }
+.pb-outcomes li { padding: 14px 0; border-top: 1px solid var(--line, #E7E3DE); }
+.pb-outcomes li:first-child { border-top: 2px solid #1A1512; }
+.pb-outcomes li:last-child { padding-bottom: 0; }
+.pb-outcomes h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance; }
+.pb-outcomes li p { margin: 6px 0 0; font-size: 0.9375rem; line-height: 1.6; color: #57534E; }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .pb-outcomes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; }
+  .pb-outcomes li:nth-child(n) { border-top: 2px solid #1A1512; padding-bottom: 0; }
+}
+.pb-facts .pv-highlights { margin-top: 0; }
+
+/* The proof drawing: inline from 1024px, the first dossier row below it. */
+.pb-proof { display: none; }
+@media (min-width: 1024px) {
+  .pb-proof { display: block; margin-top: 2rem; }
+  .pb-row--narrow { display: none; }
 }
 
 /* Drawings. Stills of the products' own schematics on a white sheet, which is
@@ -1486,32 +1649,14 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
   /* The portrait sheet is drawn 315 units wide; past ~420px it only gets taller. */
   .pv-figure picture { max-width: 420px; margin: 0 auto; }
 }
-.pv-hero-figure { margin-top: 2.5rem; }
-
-/* Copy beside a drawing. */
-.pv-split { display: grid; gap: 2rem; }
-/* Stacked, a section drawing is capped: it is drawn 635 units wide, so past
-   ~46rem it only gets taller. */
-.pv-split .pv-figure, .pv-split .pv-exhibit { max-width: 46rem; }
-/* Side by side only from 1200px. At 1024 the drawing column came to 463px,
-   which put a 635-unit drawing's labels at about 7px. */
-@media (min-width: 1200px) {
-  .pv-split .pv-figure, .pv-split .pv-exhibit { max-width: none; }
-  .pv-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
-  .pv-split.is-flip { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .pv-split .pv-steps, .pv-split .pv-caps { grid-template-columns: minmax(0, 1fr); }
-  .pv-split .pv-steps { gap: 1.5rem; }
-  /* Only the drawing sticks, so it stays in view while its cards scroll past. */
-  .pv-split .pv-sticky { position: sticky; top: 7rem; }
-}
+/* The portrait sheet, wherever it is used on its own. */
+.pv-figure.is-tall picture { max-width: 420px; margin: 0 auto; }
 
 /* Exhibit A: the evidence a drawing's port points at. */
 .pv-exhibit {
   margin-top: 1.25rem; padding: 18px 20px;
   background: #fff; border: 1px solid var(--line, #E7E3DE); border-left: 3px solid #C8401A; border-radius: 4px 12px 12px 4px;
 }
-.pv-exhibit-row { margin-top: 1.5rem; max-width: 46rem; }
-.pv-exhibit-row .pv-exhibit { margin-top: 0; }
 .pv-exhibit-tag { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #A33315; }
 .pv-exhibit-title {
   margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -1519,8 +1664,11 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 }
 .pv-exhibit-body { margin-top: 14px; }
 .pv-exhibit-caption { margin: 14px 0 0; max-width: 62ch; font-size: 0.8125rem; line-height: 1.55; color: #57534E; }
-.pv-exhibit-panes { display: grid; gap: 16px; }
-@media (min-width: 560px) { .pv-exhibit-panes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Two panes side by side only where each can hold its longest line (272px);
+   otherwise they stack. Sized by the pane, not the window: the exhibit sits
+   in columns of different widths, and a window breakpoint cut the command
+   line at some of them. */
+.pv-exhibit-panes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 272px), 1fr)); }
 .pv-exhibit pre {
   margin: 6px 0 0; padding: 10px 12px; overflow-x: auto; white-space: pre;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -1532,8 +1680,6 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 .pv-exhibit-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 22px; font-size: 0.9375rem; line-height: 1.55; }
 .pv-exhibit-dl dt { padding-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #57534E; }
 .pv-exhibit-dl dd { margin: 0; color: #1A1512; }
-.pv-caps--wide { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 768px) { .pv-caps--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pv-note {
   margin-top: 14px;
   padding-left: 12px;
@@ -1570,12 +1716,6 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
   .pv-highlights > div:first-child { padding-left: 0; border-left: 0; }
 }
 
-.pv-block { margin-top: 3.25rem; }
-.pv-h3 {
-  margin-top: 0.6rem; max-width: 26ch;
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 600;
-  line-height: 1.2; letter-spacing: -0.02em; color: #1A1512;
-}
 .pv-num {
   display: block; font-size: 11px; font-weight: 700;
   letter-spacing: 0.12em; color: #A33315;
@@ -1586,50 +1726,108 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 }
 .pv-phase span { color: #A33315; }
 
-.pv-steps, .pv-caps, .pv-rollout { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
-.pv-outcomes { margin: 1.75rem 0 0; display: grid; gap: 1.75rem; }
-.pv-steps > li, .pv-outcomes > div, .pv-rollout > li { border-top: 2px solid #1A1512; padding-top: 16px; }
-.pv-steps h4, .pv-outcomes h4, .pv-rollout h4, .pv-caps h4 {
-  margin: 10px 0 0; font-size: 1.0625rem; font-weight: 600;
-  line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
+/* The dossier: native <details>, so every row opens with no script at all.
+   Rows are independent, so opening one never moves the row under the cursor. */
+.pb-dossier { margin-top: 2.75rem; }
+.pb-rows { margin-top: 1rem; border-top: 2px solid #1A1512; }
+.pb-row { border-bottom: 1px solid var(--line, #E7E3DE); }
+.pb-row > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center;
+  min-height: 60px; padding: 12px 2px; cursor: pointer; list-style: none;
 }
-.pv-outcomes h4 { margin-top: 0; }
-.pv-steps p, .pv-outcomes p, .pv-rollout p:not(.pv-phase), .pv-caps p {
-  margin: 8px 0 0; max-width: 60ch; font-size: 0.9375rem; line-height: 1.6; color: #57534E;
+.pb-row > summary::-webkit-details-marker { display: none; }
+.pb-row-label {
+  grid-column: 1; font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #57534E;
 }
-.pv-caps { gap: 14px; }
-.pv-caps > li {
-  padding: 20px; background: #fff;
-  border: 1px solid var(--line, #E7E3DE); border-top: 2px solid #1A1512; border-radius: 4px 4px 14px 14px;
-  transition: border-color 0.2s;
+.pb-row > summary h3 {
+  grid-column: 1; margin: 3px 0 0; max-width: none;
+  font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
+  text-wrap: balance; transition: color 0.15s;
 }
-.pv-caps > li:hover { border-top-color: #C8401A; }
+.pb-row-teaser {
+  grid-column: 1; margin-top: 3px; font-size: 0.875rem; line-height: 1.45; color: #57534E;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.pb-row-fig { display: none; }
+.pb-row > summary svg {
+  grid-column: 2; grid-row: 1 / span 3; color: #57534E;
+  transition: transform 0.25s var(--ease-brand);
+}
+.pb-row[open] > summary svg { transform: rotate(45deg); color: #A33315; }
+.pb-row > summary:hover h3 { color: #A33315; }
+.pb-row > summary:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; border-radius: 4px; box-shadow: none; }
+.pb-row-body { padding: 10px 2px 32px; }
+/* Opening eases in from 40%: the panel is never invisible. */
+.pb-row[open] > .pb-row-body { animation: pb-open 0.18s ease-out; }
+@keyframes pb-open { from { opacity: 0.4; transform: translateY(4px); } }
 @media (min-width: 768px) {
-  .pv-steps, .pv-outcomes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-  .pv-caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pv-rollout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1200px) {
-  .pv-caps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pv-rollout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pb-row > summary { grid-template-columns: 10.5rem minmax(0, 1fr) auto auto; column-gap: 16px; min-height: 56px; }
+  .pb-row-label { grid-column: 1; grid-row: 1; align-self: baseline; }
+  .pb-row > summary h3 { grid-column: 2; grid-row: 1; margin-top: 0; align-self: baseline; }
+  .pb-row-teaser { grid-column: 2; grid-row: 2; display: block; overflow: visible; }
+  .pb-row-fig {
+    display: inline-block; grid-column: 3; grid-row: 1 / span 2; padding: 3px 7px;
+    border: 1px solid var(--line, #E7E3DE); border-radius: 4px; background: #fff;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #57534E;
+  }
+  .pb-row > summary svg { grid-column: 4; grid-row: 1 / span 2; }
 }
 
-/* The depth panels: native <details>, so they work with no script at all. */
-.pv-more-group { margin-top: 1rem; border-top: 2px solid #1A1512; }
-.pv-more { border-bottom: 1px solid var(--line, #E7E3DE); }
-.pv-more > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 18px 2px; cursor: pointer; list-style: none;
-  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: #1A1512;
+/* Copy beside a drawing. Stacked, a section drawing is capped: it is drawn
+   635 units wide, so past ~46rem it only gets taller. Side by side only from
+   1200px; any narrower and the drawing's labels drop to about 7px. */
+.pb-split { display: grid; gap: 2rem; }
+.pb-split .pv-figure, .pb-split .pv-exhibit { max-width: 46rem; }
+/* Stacked, the words come first and the drawing follows them. */
+.pb-split.is-flip > .pb-sticky { order: 2; }
+@media (min-width: 1200px) {
+  .pb-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem; align-items: start; }
+  .pb-split.is-flip { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .pb-split.is-flip > .pb-sticky { order: 0; }
+  .pb-split .pv-figure, .pb-split .pv-exhibit { max-width: none; }
 }
-.pv-more > summary::-webkit-details-marker { display: none; }
-.pv-more > summary svg { flex: none; color: #57534E; transition: transform 0.25s var(--ease-brand); }
-.pv-more[open] > summary svg { transform: rotate(45deg); color: #A33315; }
-.pv-more > summary:hover { color: #A33315; }
-.pv-more > summary:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; border-radius: 4px; }
-.pv-more-body { padding: 4px 2px 28px; }
-.pv-more-body > .pv-outcomes, .pv-more-body > .pv-caps, .pv-more-body > .pv-rollout { margin-top: 1.25rem; }
-.pv-more-lead { max-width: 62ch; font-size: 1rem; line-height: 1.6; color: #57534E; }
+/* The drawing sticks, so it stays in view while its list scrolls: only where
+   the window is tall enough to hold it under the two sticky layers, and never
+   a column that also carries an exhibit, which is taller than most windows. */
+@media (min-width: 1200px) and (min-height: 760px) {
+  .pb-split .pb-sticky:not(.is-long) { position: sticky; top: calc(var(--hdr-h) + var(--pd-bar-h) + 16px); }
+}
+
+/* A ruled list: steps and capabilities. No card boxes. */
+.pb-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.pb-list > li { padding: 16px 0; border-top: 1px solid var(--line, #E7E3DE); }
+.pb-list > li:first-child { border-top: 2px solid #1A1512; }
+.pb-list h4, .pb-cols h4 {
+  margin: 8px 0 0; font-size: 1.0625rem; font-weight: 600;
+  line-height: 1.3; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance;
+}
+.pb-list p, .pb-cols p:not(.pv-phase) {
+  margin: 6px 0 0; max-width: 62ch; font-size: 0.9375rem; line-height: 1.6; color: #57534E;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .pb-list { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
+  .pb-list > li:nth-child(-n + 3) { border-top: 2px solid #1A1512; }
+  .pb-list--caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pb-list--caps > li:nth-child(3) { border-top: 1px solid var(--line, #E7E3DE); }
+}
+
+/* Columns: who it is for, rollout, the problem. */
+.pb-cols { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+.pb-cols > li { padding-top: 14px; border-top: 2px solid #1A1512; }
+.pb-cols > li > h4:first-child { margin-top: 0; }
+@media (min-width: 768px) {
+  .pb-cols { gap: 2rem; }
+  .pb-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pb-cols--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) { .pb-cols--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pv-more-lead { margin: 0; max-width: 62ch; font-size: 1rem; line-height: 1.6; color: #57534E; }
+
+.pb-end {
+  margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px 24px;
+}
 
 .pv-table-wrap { margin-top: 1.25rem; }
 .pv-table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -1649,7 +1847,8 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
   .pv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .pv-table, .pv-table tbody, .pv-table tr, .pv-table th, .pv-table td { display: block; width: auto; }
   .pv-table tbody tr { padding: 14px 0; }
-  .pv-table tbody th { padding: 0; }
+  /* Same selector as the 22% above, or that width survives the stacking. */
+  .pv-table tbody th { width: auto; padding: 0; }
   .pv-table td { padding: 10px 0 0; }
   .pv-table td::before {
     content: attr(data-label); display: block; margin-bottom: 2px;
@@ -1661,31 +1860,19 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 .pv-faq { margin: 0; }
 .pv-faq > div { padding: 16px 0; border-top: 1px solid var(--line, #E7E3DE); }
 .pv-faq > div:first-child { border-top: 0; padding-top: 4px; }
-.pv-faq dt { font-size: 1rem; font-weight: 600; line-height: 1.4; color: #1A1512; }
+.pv-faq dt { font-size: 1rem; font-weight: 600; line-height: 1.4; color: #1A1512; text-wrap: balance; }
 .pv-faq dd { margin: 8px 0 0; max-width: 72ch; font-size: 0.9375rem; line-height: 1.65; color: #57534E; }
+/* Two columns of questions where there is room; a pair is never split. */
+@media (min-width: 1024px) {
+  .pv-faq { columns: 2; column-gap: 3.5rem; }
+  .pv-faq > div { break-inside: avoid; }
+  .pv-faq > div:first-child { border-top: 1px solid var(--line, #E7E3DE); padding-top: 16px; }
+}
 
-/* The lifecycle spine in the intro. */
-.pd-spine { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
-.pd-spine a {
-  display: grid; grid-template-columns: 2.4rem 6.5rem auto 1fr; align-items: baseline; gap: 12px;
-  padding: 12px 14px; border: 1px solid var(--line, #E7E3DE); border-radius: 14px;
-  background: #fff; transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-}
-.pd-spine a:hover {
-  border-color: rgba(200, 64, 26, 0.35); transform: translateX(3px);
-  box-shadow: 0 10px 26px rgba(27, 42, 65, 0.08);
-}
-.pd-spine-n { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; color: #A33315; }
-.pd-spine-stage { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #57534E; }
-.pd-spine b { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: #A33315; }
-.pd-spine-line { font-size: 0.875rem; color: #57534E; }
-@media (max-width: 720px) {
-  .pd-spine a { grid-template-columns: 2.4rem 1fr; row-gap: 4px; }
-  .pd-spine-line { grid-column: 1 / -1; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .pd-spine a:hover { transform: none; }
-  .pv-more > summary svg { transition: none; }
+  .pd-door:hover, .pd-door:hover .pd-door-go { transform: none; }
+  .pb-row > summary svg { transition: none; }
+  .pb-row[open] > .pb-row-body { animation: none; }
 }
 
 /* .btn-ghost is a light-ground button: neutral-900 text on a neutral-200

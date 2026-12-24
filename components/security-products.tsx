@@ -220,8 +220,18 @@ function useArmedOnView<T extends HTMLElement>(rootMargin: string) {
   return ref;
 }
 
-/* The monitored-surface backdrop. Every .sp section carries one. */
-function SpBackdrop() {
+/* The monitored-surface backdrop. Every .sp section carries one. `quiet`
+   keeps only the lattice and the wash, for a band that should not compete
+   with its own content (the /products hero, which also holds the wash still). */
+export function SpBackdrop({ quiet = false }: { quiet?: boolean }) {
+  if (quiet) {
+    return (
+      <div className="sp-bg" aria-hidden="true">
+        <span className="sp-dots" />
+        <span className="sp-wash sp-w1" />
+      </div>
+    );
+  }
   return (
     <div className="sp-bg" aria-hidden="true">
       <span className="sp-dots" />

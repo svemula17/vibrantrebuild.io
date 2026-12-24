@@ -1,29 +1,55 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
+import { AegisArt, KaveoArt, VectasecArt } from "@/components/security-products";
 import diagrams from "@/content/product-diagrams.json";
 import type { ProductMeta, ProductStory } from "@/content/products";
 
-/* One product, start to finish. The main matter is on the page as written:
-   what it is, the four facts a buyer checks first, how it works, what it
-   does, and what changes. The rest of the owner's copy (the problem, the
-   comparison, rollout, audiences, and the FAQ) is all here too, in native
-   <details> panels, so it is in the HTML, searchable, and works without
-   JavaScript, without turning three products into thirty screens.
+/* One product as a brief. Open on the page: what it is, what changes, the
+   four facts a buyer checks first, and one drawing that shows the claim. The
+   rest of the owner's copy (how it works, capabilities, the comparison, who it
+   is for, rollout, the problem and the FAQ) sits one tap away in labelled
+   rows. The rows are native <details>, so every word is in the HTML, is
+   searchable, and opens with no JavaScript.
 
-   The drawings are stills of the products' own schematics: a landscape sheet
-   from 768px, a portrait sheet recomposed for phones below it. Each opens at
-   full size in a new tab, and carries its full description for screen
-   readers, since a diagram's alt text cannot hold a whole architecture. */
+   Each row's summary carries the copy's own heading and a teaser built from
+   the copy's own titles, so the mechanism and the scope can be read without
+   opening anything.
+
+   The drawings are stills of the products' own schematics. Each opens at full
+   size in a new tab and carries its full description for screen readers,
+   since alt text cannot hold a whole architecture. */
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 type DiagramKey = keyof typeof diagrams;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function Diagram({ id }: { id: DiagramKey }) {
+const ART: Record<string, React.ReactNode> = {
+  kaveo: <KaveoArt />,
+  vectasec: <VectasecArt />,
+  aegis: <AegisArt />
+};
+
+/* `sheet` picks which still is used:
+     auto  the landscape sheet from 768px, the portrait sheet below it
+     wide  always the landscape sheet
+     tall  always the portrait sheet
+   `instance` keeps the description id unique when one drawing is on the page
+   twice (once for wide screens, once for narrow ones; only one is displayed
+   at a time, and a lazy image that is not displayed is not downloaded). */
+function Diagram({
+  id,
+  sheet = "auto",
+  instance = ""
+}: {
+  id: DiagramKey;
+  sheet?: "auto" | "wide" | "tall";
+  instance?: string;
+}) {
   const d = diagrams[id];
-  const descId = `dwg-${id}-desc`;
+  const descId = `dwg-${id}${instance ? `-${instance}` : ""}-desc`;
+  const main = sheet === "tall" ? d.tall : d.wide;
   return (
-    <figure className="pv-figure">
+    <figure className={`pv-figure${sheet === "tall" ? " is-tall" : ""}`}>
       <a
         href={`${BASE}${d.wide.src}`}
         target="_blank"
@@ -33,17 +59,19 @@ function Diagram({ id }: { id: DiagramKey }) {
         aria-describedby={descId}
       >
         <picture>
-          <source
-            media="(max-width: 767px)"
-            srcSet={`${BASE}${d.tall.src}`}
-            width={d.tall.w}
-            height={d.tall.h}
-          />
+          {sheet === "auto" && (
+            <source
+              media="(max-width: 767px)"
+              srcSet={`${BASE}${d.tall.src}`}
+              width={d.tall.w}
+              height={d.tall.h}
+            />
+          )}
           <img
-            src={`${BASE}${d.wide.src}`}
+            src={`${BASE}${main.src}`}
             alt={d.title}
-            width={d.wide.w}
-            height={d.wide.h}
+            width={main.w}
+            height={main.h}
             loading="lazy"
             decoding="async"
           />
@@ -140,25 +168,39 @@ chain intact`}</Pane>
   )
 };
 
-function BlockHead({ eyebrow, heading }: { eyebrow: string; heading: string }) {
+/* One row of the dossier. `label` is the small caps tag, `heading` the row's
+   own h3, `teaser` a line that says what is inside. */
+function Row({
+  id,
+  label,
+  heading,
+  teaser,
+  drawing = false,
+  className = "",
+  children
+}: {
+  id: string;
+  label: string;
+  heading: string;
+  teaser?: string;
+  drawing?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <Reveal>
-      <p className="eyebrow">{eyebrow}</p>
-      <h3 className="pv-h3">{heading}</h3>
-    </Reveal>
-  );
-}
-
-function More({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <details className="pv-more">
+    <details id={id} className={`pb-row ${className}`}>
       <summary>
-        <span>{label}</span>
+        {/* Direct children on purpose: a <summary> may hold phrasing content
+            and headings, so the h3 cannot sit inside a wrapper span. */}
+        <span className="pb-row-label">{label}</span>
+        <h3>{heading}</h3>
+        {teaser && <span className="pb-row-teaser">{teaser}</span>}
+        {drawing && <span className="pb-row-fig" aria-hidden="true">Diagram</span>}
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
       </summary>
-      <div className="pv-more-body">{children}</div>
+      <div className="pb-row-body">{children}</div>
     </details>
   );
 }
@@ -166,122 +208,157 @@ function More({ label, children }: { label: string; children: React.ReactNode })
 export function ProductSection({
   meta,
   story,
-  soft
+  soft,
+  index,
+  total,
+  next
 }: {
   meta: ProductMeta;
   story: ProductStory;
   soft: boolean;
+  index: number;
+  total: number;
+  next?: ProductMeta;
 }) {
-  const key = (role: "hero" | "how" | "caps") => `${meta.slug}-${role}` as DiagramKey;
+  const slug = meta.slug;
+  const key = (role: "hero" | "how" | "caps") => `${slug}-${role}` as DiagramKey;
+  const hero = diagrams[key("hero")];
   return (
-    <section id={meta.slug} className={`pv-product sec-tight scroll-mt-24 ${soft ? "section-soft" : "section"}`}>
+    <section
+      id={slug}
+      className={`pb sec-tight ${soft ? "section-soft" : "section"}`}
+      aria-labelledby={`${slug}-name`}
+    >
       <div className="container">
-        {/* ── What it is ─────────────────────────────────────────────── */}
-        <Reveal className="pv-head">
-          <div>
-            <div className="sp-lock">
-              <span className="sp-built">Built by Vibrant</span>
-              <p className="sp-name">{meta.name}</p>
+        {/* ── The brief: what it is, and what changes ───────────────── */}
+        <div className="pb-head">
+          <div className="pb-pitch">
+            <div className="pb-lock">
+              <div className="pb-lock-top">
+                <span className="sp-built">Built by Vibrant</span>
+                <p className="pb-index">
+                  <span className="sr-only">Product </span>
+                  <b>{pad(index + 1)}</b> <span aria-hidden="true">/</span>
+                  <span className="sr-only"> of </span> {pad(total)}
+                </p>
+              </div>
+              <h2 id={`${slug}-name`} className="pb-name">{meta.name}</h2>
               <p className="sp-kind">
                 {meta.category}
                 <span className="sp-dot" aria-hidden>·</span>
                 {meta.stage}
               </p>
             </div>
-            <h2 className="mt-5 text-2xl md:text-[1.9rem] font-semibold leading-tight text-navy-700">
-              {story.headline}
-            </h2>
-          </div>
-          <div>
-            <p className="text-base text-muted leading-relaxed">{story.subhead}</p>
+            <p className="pb-headline">{story.headline}</p>
+            <p className="pb-sub">{story.subhead}</p>
             {story.ctaNote && <p className="pv-note">{story.ctaNote}</p>}
-          </div>
-        </Reveal>
-
-        {/* ── The four facts a buyer checks first ───────────────────── */}
-        <dl className="pv-highlights">
-          {meta.highlights.map((h) => (
-            <div key={h.label}>
-              <dt>{h.label}</dt>
-              <dd>{h.value}</dd>
+            <div className="pb-actions">
+              <Link href="/contact" className="btn-primary">
+                Talk to us about {meta.name}&nbsp;&rarr;
+              </Link>
+              <a href={`#${slug}-how`} className="pb-jump">How it works&nbsp;&darr;</a>
             </div>
-          ))}
-        </dl>
-
-        <div className="pv-hero-figure">
-          <Diagram id={key("hero")} />
-        </div>
-
-        {/* ── How it works: steps beside the drawing ─────────────────── */}
-        <div className="pv-block pv-split">
-          <div>
-            <BlockHead eyebrow={story.how.eyebrow} heading={story.how.heading} />
-            <ol className="pv-steps">
-              {story.how.steps.map((s, i) => (
-                <li key={s.title}>
-                  <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
-                  <h4>{s.title}</h4>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ol>
+            {/* Below 1024px the full drawing is one tap away (first row of
+                the dossier), so the brief carries the small schematic. */}
+            <div className="pb-art">{ART[slug]}</div>
           </div>
-          <div className="min-w-0">
-            <Diagram id={key("how")} />
-            {EXHIBITS[key("how")]}
-          </div>
-        </div>
 
-        {/* ── Capabilities: the drawing stays put while the cards scroll ─ */}
-        <div className="pv-block pv-split is-flip">
-          <div className="min-w-0 pv-sticky">
-            <Diagram id={key("caps")} />
-          </div>
-          <div>
-            <BlockHead eyebrow={story.capabilities.eyebrow} heading={story.capabilities.heading} />
-            <ul className="pv-caps">
-              {story.capabilities.items.map((c, i) => (
-                <li key={c.title}>
-                  <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
-                  <h4>{c.title}</h4>
-                  <p>{c.detail}</p>
+          <Reveal className="pb-outcomes">
+            <p className="eyebrow">Outcomes</p>
+            <h3 className="pb-h3">What changes with {meta.name}.</h3>
+            <ul>
+              {story.outcomes.map((o) => (
+                <li key={o.title}>
+                  <h4>{o.title}</h4>
+                  <p>{o.body}</p>
                 </li>
               ))}
             </ul>
+          </Reveal>
+
+          {/* The four facts a buyer checks first. On narrow screens they
+              are shown ahead of the outcomes (CSS order); neither block
+              holds a control, so the tab order is unaffected. */}
+          <div className="pb-facts">
+            <h3 className="sr-only">{meta.name} at a glance</h3>
+            <dl className="pv-highlights">
+              {meta.highlights.map((h) => (
+                <div key={h.label}>
+                  <dt>{h.label}</dt>
+                  <dd>{h.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-        {EXHIBITS[key("caps")] && <div className="pv-exhibit-row">{EXHIBITS[key("caps")]}</div>}
 
-        {/* ── Outcomes ───────────────────────────────────────────────── */}
-        <div className="pv-block">
-          <BlockHead eyebrow="Outcomes" heading={`What changes with ${meta.name}.`} />
-          <div className="pv-outcomes">
-            {story.outcomes.map((o) => (
-              <div key={o.title}>
-                <h4>{o.title}</h4>
-                <p>{o.body}</p>
-              </div>
-            ))}
-          </div>
+        {/* ── The proof drawing, from 1024px ────────────────────────── */}
+        <div className="pb-proof">
+          <Diagram id={key("hero")} sheet="wide" />
         </div>
 
-        {/* ── The rest of the detail, on demand ─────────────────────── */}
-        <div className="pv-block">
+        {/* ── The rest of the detail, one tap away ──────────────────── */}
+        <div className="pb-dossier">
           <p className="eyebrow">Go deeper</p>
-          <div className="pv-more-group">
-            <More label={`The problem ${meta.name} solves`}>
-              <p className="pv-more-lead">{story.problem.heading}</p>
-              <div className="pv-outcomes">
-                {story.problem.items.map((p) => (
-                  <div key={p.title}>
-                    <h4>{p.title}</h4>
-                    <p>{p.body}</p>
-                  </div>
-                ))}
-              </div>
-            </More>
+          <div className="pb-rows">
+            <Row
+              id={`${slug}-drawing`}
+              className="pb-row--narrow"
+              label="Drawing"
+              heading={hero.title}
+            >
+              <Diagram id={key("hero")} sheet="tall" instance="narrow" />
+            </Row>
 
-            <More label={`Compared: ${story.comparison.heading}`}>
+            <Row
+              id={`${slug}-how`}
+              label={story.how.eyebrow}
+              heading={story.how.heading}
+              teaser={story.how.steps.map((s) => s.title).join(" · ")}
+              drawing
+            >
+              <div className="pb-split">
+                <ol className="pb-list">
+                  {story.how.steps.map((s, i) => (
+                    <li key={s.title}>
+                      <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
+                      <h4>{s.title}</h4>
+                      <p>{s.body}</p>
+                    </li>
+                  ))}
+                </ol>
+                <div className="min-w-0">
+                  <Diagram id={key("how")} />
+                  {EXHIBITS[key("how")]}
+                </div>
+              </div>
+            </Row>
+
+            <Row
+              id={`${slug}-capabilities`}
+              label={story.capabilities.eyebrow}
+              heading={story.capabilities.heading}
+              teaser={story.capabilities.items.map((c) => c.title).join(" · ")}
+              drawing
+            >
+              <div className="pb-split is-flip">
+                <div className={`min-w-0 pb-sticky${EXHIBITS[key("caps")] ? " is-long" : ""}`}>
+                  <Diagram id={key("caps")} />
+                  {EXHIBITS[key("caps")]}
+                </div>
+                <ul className="pb-list pb-list--caps">
+                  {story.capabilities.items.map((c, i) => (
+                    <li key={c.title}>
+                      <span className="pv-num" aria-hidden="true">{pad(i + 1)}</span>
+                      <h4>{c.title}</h4>
+                      <p>{c.detail}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Row>
+
+            <Row id={`${slug}-compared`} label="Compared" heading={story.comparison.heading}>
               <p className="pv-more-lead">
                 The other column describes the general approach, not any one vendor.
               </p>
@@ -305,10 +382,32 @@ export function ProductSection({
                   </tbody>
                 </table>
               </div>
-            </More>
+            </Row>
 
-            <More label={`How teams roll out ${meta.name}`}>
-              <ol className="pv-rollout">
+            <Row
+              id={`${slug}-fit`}
+              label="Fit"
+              heading="Who it is for"
+              teaser={story.audiences.map((a) => a.team).join(" · ")}
+            >
+              <ul className="pb-cols pb-cols--3">
+                {story.audiences.map((a) => (
+                  <li key={a.team}>
+                    <span className="pv-phase">{a.team}</span>
+                    <h4>{a.need}</h4>
+                    <p>{a.answer}</p>
+                  </li>
+                ))}
+              </ul>
+            </Row>
+
+            <Row
+              id={`${slug}-rollout`}
+              label="Rollout"
+              heading={`How teams roll out ${meta.name}`}
+              teaser={story.rollout.map((r) => r.phase).join(" · ")}
+            >
+              <ol className="pb-cols pb-cols--4">
                 {story.rollout.map((r, i) => (
                   <li key={r.title}>
                     <p className="pv-phase">
@@ -319,21 +418,25 @@ export function ProductSection({
                   </li>
                 ))}
               </ol>
-            </More>
+            </Row>
 
-            <More label="Who it is for">
-              <ul className="pv-caps pv-caps--wide">
-                {story.audiences.map((a) => (
-                  <li key={a.team}>
-                    <span className="pv-phase">{a.team}</span>
-                    <h4>{a.need}</h4>
-                    <p>{a.answer}</p>
+            <Row id={`${slug}-problem`} label={story.problem.eyebrow} heading={story.problem.heading}>
+              <ul className="pb-cols pb-cols--3">
+                {story.problem.items.map((p) => (
+                  <li key={p.title}>
+                    <h4>{p.title}</h4>
+                    <p>{p.body}</p>
                   </li>
                 ))}
               </ul>
-            </More>
+            </Row>
 
-            <More label={`Questions teams ask about ${meta.name}`}>
+            <Row
+              id={`${slug}-questions`}
+              label="Questions"
+              heading={`Questions teams ask about ${meta.name}`}
+              teaser={`${story.faq.length} answers`}
+            >
               <dl className="pv-faq">
                 {story.faq.map((f) => (
                   <div key={f.q}>
@@ -342,17 +445,22 @@ export function ProductSection({
                   </div>
                 ))}
               </dl>
-            </More>
+            </Row>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/contact" className="btn-primary">
+        {/* ── Where next ────────────────────────────────────────────── */}
+        <div className="pb-end">
+          <Link href="/contact" className="btn-ghost">
             Talk to us about {meta.name}&nbsp;&rarr;
           </Link>
-          <Link href="/services/cybersecurity" className="btn-ghost">
-            How it fits AI Shield
-          </Link>
+          {next ? (
+            <a href={`#${next.slug}`} className="pb-jump">Next: {next.name}&nbsp;&darr;</a>
+          ) : (
+            /* #main, not #top: a top-of-document fragment scrolls the view but
+               leaves keyboard focus at the foot of the page. */
+            <a href="#main" className="pb-jump">Back to the top&nbsp;&uarr;</a>
+          )}
         </div>
       </div>
     </section>
