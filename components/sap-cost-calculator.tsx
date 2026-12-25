@@ -68,7 +68,11 @@ export function SapCostCalculator() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr,minmax(320px,400px)] lg:items-start">
       {/* Inputs */}
-      <div className="card p-7 space-y-8">
+      {/* Sideways padding here and on the option labels below stops growing
+          at its 16px-text size: with the text enlarged on a phone it doubled
+          along with the type and left the labels 86px to fit in, so every
+          long word was split. Hyphenation covers what still does not fit. */}
+      <div className="card p-7 px-[min(1.75rem,28px)] space-y-8">
         {/* Users */}
         <div>
           <div className="flex items-baseline justify-between">
@@ -100,7 +104,7 @@ export function SapCostCalculator() {
             {MODULES.map((m) => (
               <label
                 key={m.id}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm [overflow-wrap:anywhere] transition-all ${
+                className={`flex cursor-pointer items-center gap-[min(0.625rem,10px)] rounded-xl border px-[min(0.875rem,14px)] py-2.5 text-sm [overflow-wrap:anywhere] hyphens-auto transition-all ${
                   modules.includes(m.id)
                     ? "border-sky/50 bg-sky/5 text-navy-700 font-medium"
                     : "border-line text-ink/70 hover:border-navy-200"
@@ -144,7 +148,7 @@ export function SapCostCalculator() {
             {APPROACHES.map((a) => (
               <label
                 key={a.id}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm [overflow-wrap:anywhere] transition-all ${
+                className={`flex cursor-pointer items-center gap-[min(0.625rem,10px)] rounded-xl border px-[min(0.875rem,14px)] py-2.5 text-sm [overflow-wrap:anywhere] hyphens-auto transition-all ${
                   approach === a.id
                     ? "border-sky/50 bg-sky/5 text-navy-700 font-medium"
                     : "border-line text-ink/70 hover:border-navy-200"

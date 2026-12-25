@@ -58,9 +58,18 @@ export function useRestoreMotionChoice() {
         return; /* No storage, nothing to follow. */
       }
       if (stored === isOff()) return;
+      /* Pausing can make the page taller above the reader (see press()
+         below). Hold whatever is in the middle of the window where it was,
+         for a browser that does not anchor scrolling by itself. */
+      const held = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      const before = held?.getBoundingClientRect().top;
       const root = document.documentElement;
       if (stored) root.dataset.motion = "off";
       else delete root.dataset.motion;
+      if (held && before !== undefined) {
+        const moved = held.getBoundingClientRect().top - before;
+        if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+      }
       listeners.forEach((l) => l());
     };
     const onStorage = (e: StorageEvent) => {

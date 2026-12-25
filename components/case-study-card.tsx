@@ -54,10 +54,17 @@ export function CaseStudyCard({
 
       {/* Metric */}
       {/* Both rows wrap: with enlarged text on a phone the label beside the
-          figure, and "Learn more" below, ran past the card's clipped edge. */}
+          figure, and "Learn more" below, ran past the card's clipped edge.
+          The label and the service name take the room that is left and wrap
+          inside it; they move to a line of their own only when less than
+          5rem (6rem below) is left beside them. Without that basis they
+          dropped to a new line as soon as they did not fit on one, which
+          changed the cards at the normal text size in a 1024px window. The
+          bottom row has no column gap for the same reason: 8px less room
+          was enough to wrap the service name at some phone widths. */}
       <div className="mt-6 flex flex-wrap items-baseline gap-x-2">
         <span className="cs-metric text-4xl font-bold text-navy-700 transition-colors duration-300">{cs.metric}</span>
-        <span className="text-sm text-muted">{cs.metricLabel}</span>
+        <span className="min-w-0 flex-[1_1_5rem] text-sm text-muted">{cs.metricLabel}</span>
       </div>
 
       {/* Labelled, so the quote reads as the client's problem rather than ours */}
@@ -83,8 +90,8 @@ export function CaseStudyCard({
         </>
       )}
 
-      <div className="mt-5 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+      <div className="mt-5 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-y-1">
+        <span className="flex-[1_1_6rem] text-xs font-semibold uppercase tracking-wide text-brand-700">
           {cs.service}
         </span>
         <Link
