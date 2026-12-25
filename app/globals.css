@@ -897,6 +897,16 @@
   min-height: 2.6em;
 }
 .sp-dot { color: rgba(200, 64, 26, 0.6); }
+/* The link from a product's section on the security practice page through
+   to that product's own page. #F0A17E is the accent that reads on navy. */
+.sp-more {
+  display: inline-block; padding: 10px 0;
+  font-size: 0.9375rem; font-weight: 600; color: #A33315;
+  text-decoration: underline; text-decoration-color: rgba(163, 51, 21, 0.35);
+  text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+.sp-more:hover { text-decoration-color: currentColor; }
+.is-dark .sp-more { color: #F0A17E; text-decoration-color: rgba(240, 161, 126, 0.5); }
 
 /* ─── Cybersecurity page: attack-lifecycle spine ───────────────────────────
    Ported from the design canvas (Vibrant Cybersecurity v2). The four stages
@@ -1423,6 +1433,8 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
 /* The first brief starts exactly where the bar comes to rest, so no strip of
    the hero is left showing between the header and the bar. */
 .pd-bar + .pb { scroll-margin-top: calc(var(--hdr-h) + var(--pd-bar-h)); }
+/* The summaries on /products have no bar above them, only the header. */
+.pb--summary, .pb--summary :is(a, summary, pre, button) { scroll-margin-top: calc(var(--hdr-h) + 12px); }
 /* Outside the stack only the header is above a control. Separate rules: a
    browser without :has() drops the whole rule it appears in. */
 .pd-hero a, .pd-stack ~ section a { scroll-margin-top: calc(var(--hdr-h) + 12px); }
@@ -1513,7 +1525,7 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
   border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; color: #fff;
   transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
 }
-.pd-door:hover .pd-door-go { border-color: #F0A17E; background: rgba(224, 90, 31, 0.28); transform: translateY(2px); }
+.pd-door:hover .pd-door-go { border-color: #F0A17E; background: rgba(224, 90, 31, 0.28); transform: translateX(2px); }
 @media (min-width: 768px) and (max-width: 1023.98px) {
   /* Both tracks shrink: a fixed first column left the sentence 30px wide at
      200% text size. The first stops at its longest word, the product name,
@@ -1548,7 +1560,7 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
 }
 
 /* The product bar. Sticks under the site header for as long as .pd-stack
-   (the bar plus the three products) is on screen. */
+   (the bar plus that page's brief) is on screen. */
 .pd-bar {
   position: sticky; top: var(--hdr-h); z-index: 30;
   background: rgba(255, 255, 255, 0.94);
@@ -1576,16 +1588,11 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
 }
 .pd-bar li a:hover b { color: #A33315; }
 .pd-bar li a:focus-visible { outline: 3px solid #C8401A; outline-offset: -3px; border-radius: 6px; box-shadow: none; }
-/* Which product you are in. With script, the bar follows the scroll. Without
-   it, the bar still marks the product the address points at. */
+/* Which product's page this is. The three links are pages, and the current
+   one is marked in the HTML (aria-current="page"), so nothing here waits for
+   script. */
 .pd-bar li a[aria-current] b { color: #A33315; }
 .pd-bar li a[aria-current]::after { transform: scaleX(1); }
-body:has(#kaveo:target, #kaveo :target) .pd-bar:not(.is-live) a[href="#kaveo"] b,
-body:has(#vectasec:target, #vectasec :target) .pd-bar:not(.is-live) a[href="#vectasec"] b,
-body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"] b { color: #A33315; }
-body:has(#kaveo:target, #kaveo :target) .pd-bar:not(.is-live) a[href="#kaveo"]::after,
-body:has(#vectasec:target, #vectasec :target) .pd-bar:not(.is-live) a[href="#vectasec"]::after,
-body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::after { transform: scaleX(1); }
 .pd-bar-cta { display: none; white-space: nowrap; flex: none; }
 @media (min-width: 768px) {
   .pd-bar ul { flex: 0 1 auto; gap: 4px; margin-left: -16px; }
@@ -1626,13 +1633,24 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 .pb-lock-top .sp-built { margin-bottom: 0; }
 .pb-index { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #57534E; }
 .pb-index b { font-weight: 700; color: #A33315; }
-/* The name is the chapter marker: it is the section's h2 and the largest
-   thing in it, so the three products read apart with script off. */
+/* The name is the largest thing in the brief: the first line of the page's
+   h1 on a product page, of the entry's h2 on /products. The 17vw cap only
+   bites with enlarged text on a phone, where "Vectasec" at the full size was
+   wider than the screen and broke as "Vectase / c". */
 .pb-name {
   margin: 14px 0 0; max-width: none;
-  font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem); font-weight: 700;
+  font-size: min(clamp(2.5rem, 1.6rem + 3vw, 4rem), 17vw); font-weight: 700;
   line-height: 1; letter-spacing: -0.035em; color: #A33315;
 }
+/* The name and its category line are one heading: the h1 on a product's own
+   page, an h2 in the /products overview. The wrapper has no type of its own;
+   the two lines inside keep theirs. 1.6 is the line height the category line
+   had as a paragraph. */
+.pb-title { margin: 0; max-width: none; font: inherit; letter-spacing: normal; color: inherit; }
+.pb-title > .pb-name { display: block; }
+.pb-title > .sp-kind { line-height: 1.6; }
+/* The separator dot and the second half of the line wrap as one piece. */
+.sp-kind-tail { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .pb .sp-kind { min-height: 0; margin-top: 10px; }
 .pb-headline {
   margin: 20px 0 0; max-width: 24ch;
@@ -1655,6 +1673,15 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
   border: 1px solid var(--line, #E7E3DE); border-radius: 12px; background: #fff;
 }
 @media (min-width: 1024px) { .pb-art { display: none; } }
+/* The overview's entry has no outcomes column, so from 1024px the schematic
+   sits there instead (below that it is the small one inside the pitch). */
+.pb-side { display: none; }
+@media (min-width: 1024px) {
+  .pb-side {
+    display: block; align-self: center; padding: 22px 24px;
+    border: 1px solid var(--line, #E7E3DE); border-radius: 12px; background: #fff;
+  }
+}
 
 .pb-h3 {
   margin: 0.5rem 0 0; max-width: none;
@@ -1664,7 +1691,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 .pb-outcomes li { padding: 14px 0; border-top: 1px solid var(--line, #E7E3DE); }
 .pb-outcomes li:first-child { border-top: 2px solid #1A1512; }
 .pb-outcomes li:last-child { padding-bottom: 0; }
-.pb-outcomes h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance; }
+.pb-outcomes h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance; }
 .pb-outcomes li p { margin: 6px 0 0; font-size: 0.9375rem; line-height: 1.6; color: #57534E; }
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .pb-outcomes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; }
@@ -1799,7 +1826,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
   grid-column: 1; font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
   text-transform: uppercase; color: #57534E;
 }
-.pb-row > summary h3 {
+.pb-row > summary h2 {
   grid-column: 1; margin: 3px 0 0; max-width: none;
   font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
   text-wrap: balance; transition: color 0.15s;
@@ -1814,7 +1841,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
   transition: transform 0.25s var(--ease-brand);
 }
 .pb-row[open] > summary svg { transform: rotate(45deg); color: #A33315; }
-.pb-row > summary:hover h3 { color: #A33315; }
+.pb-row > summary:hover h2 { color: #A33315; }
 .pb-row > summary:focus-visible { outline: 3px solid #C8401A; outline-offset: 2px; border-radius: 4px; box-shadow: none; }
 .pb-row-body { padding: 10px 2px 32px; }
 /* Opening eases in from 40%: the panel is never invisible. */
@@ -1823,7 +1850,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 @media (min-width: 768px) {
   .pb-row > summary { grid-template-columns: 10.5rem minmax(0, 1fr) auto auto; column-gap: 16px; min-height: 56px; }
   .pb-row-label { grid-column: 1; grid-row: 1; align-self: baseline; }
-  .pb-row > summary h3 { grid-column: 2; grid-row: 1; margin-top: 0; align-self: baseline; }
+  .pb-row > summary h2 { grid-column: 2; grid-row: 1; margin-top: 0; align-self: baseline; }
   .pb-row-teaser { grid-column: 2; grid-row: 2; display: block; overflow: visible; }
   .pb-row-fig {
     display: inline-block; grid-column: 3; grid-row: 1 / span 2; padding: 3px 7px;
@@ -1857,7 +1884,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 .pb-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .pb-list > li { padding: 16px 0; border-top: 1px solid var(--line, #E7E3DE); }
 .pb-list > li:first-child { border-top: 2px solid #1A1512; }
-.pb-list h4, .pb-cols h4 {
+.pb-list h3, .pb-cols h3 {
   margin: 8px 0 0; font-size: 1.0625rem; font-weight: 600;
   line-height: 1.3; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance;
 }
@@ -1874,7 +1901,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 /* Columns: who it is for, rollout, the problem. */
 .pb-cols { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
 .pb-cols > li { padding-top: 14px; border-top: 2px solid #1A1512; }
-.pb-cols > li > h4:first-child { margin-top: 0; }
+.pb-cols > li > h3:first-child { margin-top: 0; }
 @media (min-width: 768px) {
   .pb-cols { gap: 2rem; }
   .pb-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1928,8 +1955,37 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
   .pv-faq > div:first-child { border-top: 1px solid var(--line, #E7E3DE); padding-top: 16px; }
 }
 
+/* The other two products, at the foot of a product's own page. Each card is
+   one link: the name, stretched over the card. */
+.pd-others { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 16px; }
+@media (min-width: 768px) { .pd-others { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+.pd-other {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+  padding: 22px 22px 20px; border: 1px solid var(--line, #E7E3DE); border-radius: 16px; background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.pd-other:hover { border-color: rgba(200, 64, 26, 0.45); box-shadow: 0 8px 24px rgba(26, 21, 18, 0.08); transform: translateY(-2px); }
+.pd-other .sp-built { margin-bottom: 0; }
+.pd-other-name {
+  margin: 12px 0 0; max-width: none;
+  font-size: 1.75rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+}
+.pd-other-name a { color: #A33315; }
+.pd-other-name a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.pd-other-name a:focus-visible { outline: none; box-shadow: none; }
+.pd-other-name a:focus-visible::after { outline: 3px solid #C8401A; outline-offset: 3px; }
+.pd-other .pd-other-kind {
+  margin: 8px 0 0; font-size: 11px; font-weight: 600; line-height: 1.5;
+  letter-spacing: 0.1em; text-transform: uppercase; color: #57534E;
+}
+.pd-other .pd-other-line {
+  margin: 12px 0 0; max-width: 40ch; font-size: 1.0625rem; font-weight: 600;
+  line-height: 1.35; letter-spacing: -0.01em; color: #1A1512; text-wrap: balance;
+}
+.pd-other-go { margin-top: 16px; font-size: 0.875rem; font-weight: 600; color: #A33315; }
+
 @media (prefers-reduced-motion: reduce) {
-  .pd-door:hover, .pd-door:hover .pd-door-go { transform: none; }
+  .pd-door:hover, .pd-door:hover .pd-door-go, .pd-other:hover { transform: none; }
   .pb-row > summary svg { transition: none; }
   .pb-row[open] > .pb-row-body { animation: none; }
 }

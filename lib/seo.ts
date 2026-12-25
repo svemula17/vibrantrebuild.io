@@ -8,6 +8,13 @@ type PageMetaInput = {
   description: string;
   /** Route path starting with "/", e.g. "/about" or "/services/sap-solutions". */
   path: string;
+  /** Use `title` as the whole <title>, without the " | Vibrant Inc" suffix.
+      For titles that already start with the company's name ("Vibrant Aegis: …"),
+      which would otherwise carry it twice. */
+  absoluteTitle?: boolean;
+  /** Meta keywords. Optional, short and true: search engines give the tag
+      little or no weight, so it is never a place to pile words up. */
+  keywords?: string[];
 };
 
 const OG_IMAGE = {
@@ -23,14 +30,15 @@ const OG_IMAGE = {
    og:url resolve against metadataBase (layout).
    NOTE: metadataBase is siteUrl without any basePath — correct for the custom
    domain; absorb a sub-path into siteSettings.siteUrl if that ever changes. */
-export function pageMeta({ title, description, path }: PageMetaInput): Metadata {
+export function pageMeta({ title, description, path, absoluteTitle, keywords }: PageMetaInput): Metadata {
   // trailingSlash: true — the canonical must match the served URL form exactly.
   const canonical = path === "/" ? "/" : `${path.replace(/\/+$/, "")}/`;
   // title.template only applies to <title>; social titles are composed manually.
-  const socialTitle = `${title} | ${siteSettings.brandName}`;
+  const socialTitle = absoluteTitle ? title : `${title} | ${siteSettings.brandName}`;
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
+    ...(keywords?.length ? { keywords } : {}),
     alternates: { canonical },
     openGraph: {
       title: socialTitle,

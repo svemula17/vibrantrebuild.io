@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { productNav } from "@/content/product-nav";
 
 /* The attack-lifecycle spine, ported from the design canvas.
    Four stages share one spine so the page reads as a sequence rather than four
@@ -94,6 +95,7 @@ const STAGES: Stage[] = [
 export function AttackLifecycle({ dark = false }: { dark?: boolean } = {}) {
   const [active, setActive] = useState(0);
   const stage = STAGES[active];
+  const toolHref = productNav.find((p) => p.name === stage.tool)?.href;
 
   return (
     <section className={dark ? "section is-dark bg-navy-700" : "section-soft"}>
@@ -147,11 +149,14 @@ export function AttackLifecycle({ dark = false }: { dark?: boolean } = {}) {
             <p className="eyebrow">Tooling at this stage</p>
             <p className="cy-prodname">{stage.tool}</p>
             <p className="mt-2 text-sm text-muted leading-relaxed">{stage.toolBlurb}</p>
+            {/* Three of the four stages run on one of our own products: link
+                straight to it. The fourth names a capability, not a product,
+                so it goes to the overview. */}
             <Link
-              href="/products"
+              href={toolHref ?? "/products"}
               className="mt-4 inline-flex text-sm font-semibold text-brand-700 underline underline-offset-4 decoration-brand-600/40 hover:decoration-brand-600"
             >
-              See the products&nbsp;→
+              {toolHref ? <>More about {stage.tool}&nbsp;→</> : <>See the products&nbsp;→</>}
             </Link>
           </aside>
         </div>

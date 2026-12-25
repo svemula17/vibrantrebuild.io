@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { productHref } from "@/content/product-nav";
 import { useEffect, useRef } from "react";
 import { MotionToggle } from "@/components/motion-toggle";
 /* Three product cards: illustration, then heading, then two lines.
@@ -132,11 +133,21 @@ export function AegisArt() {
   );
 }
 
-/* Every claim below is checked against content/products.ts, which is the
+/* Site order: Aegis, kaveo, Vectasec (content/product-nav.ts).
+   Every claim below is checked against content/products.ts, which is the
    products' own copy. In particular: kaveo is deep on AWS and early elsewhere,
    its "nothing leaves" holds by default (optional integrations are off until
    configured), and Vectasec's findings are the ones its copy names. */
 export const PRODUCTS = [
+  {
+    art: <AegisArt />,
+    slug: "aegis",
+    name: "Aegis",
+    kind: "AI agent security",
+    short: "MCP gateway",
+    heading: "Every tool call authenticated and logged",
+    body: "A gateway in front of your MCP servers adding authentication, role-based authorization, threat filtering and rate limiting. Writes a hash-chained audit log you can verify on demand."
+  },
   {
     art: <KaveoArt />,
     slug: "kaveo",
@@ -154,15 +165,6 @@ export const PRODUCTS = [
     short: "API · Mesh",
     heading: "Security for the layer between services",
     body: "Audits the connective tissue most tools skip: API gateways, message brokers and service meshes. Catches plaintext listeners, brokers with no authorizer, wildcard grants and default accounts, with the evidence behind each."
-  },
-  {
-    art: <AegisArt />,
-    slug: "aegis",
-    name: "Aegis",
-    kind: "AI agent security",
-    short: "MCP gateway",
-    heading: "Every tool call authenticated and logged",
-    body: "A gateway in front of your MCP servers adding authentication, role-based authorization, threat filtering and rate limiting. Writes a hash-chained audit log you can verify on demand."
   }
 ];
 
@@ -250,8 +252,9 @@ export function SpBackdrop({ quiet = false }: { quiet?: boolean }) {
 }
 
 /* One full-width section per product, art on one side and copy on the other,
-   alternating so Vectasec mirrors the two either side of it. Each is its own
-   anchor target, so the nav and the hero strip can land on a single product. */
+   alternating so the middle one mirrors the two either side of it. Each is
+   its own anchor target, so the hero strip can land on a single product, and
+   each links through to that product's own page. */
 function ProductSection({
   product,
   dark,
@@ -305,9 +308,12 @@ function ProductSection({
             </>
           )}
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/contact" className="btn-primary">
               Talk to us about {product.name}&nbsp;→
+            </Link>
+            <Link href={productHref(product.slug)} className="sp-more">
+              More about Vibrant {product.name}&nbsp;→
             </Link>
           </div>
         </div>
@@ -339,11 +345,11 @@ export function SecurityProducts() {
 
       <div className="container relative">
         <div className="max-w-2xl">
-          <p className="eyebrow">Cloud &amp; AI security products</p>
-          <h2 className="mt-3 [text-wrap:balance]">kaveo, Vectasec and Aegis. Security you can prove, from the cloud to the agent.</h2>
+          <p className="eyebrow">Cybersecurity products for cloud &amp; AI</p>
+          <h2 className="mt-3 [text-wrap:balance]">Aegis, kaveo and Vectasec. Security you can prove, from the agent to the cloud.</h2>
           <p className="mt-4 text-muted">
-            A suite of security products for your cloud, the integrations that connect it, and
-            the AI agents that act on it. All three products are built by our own engineers. Every finding
+            A suite of security products for the AI agents that act on your systems, your cloud,
+            and the integrations that connect it. All three products are built by our own engineers. Every finding
             cites the stored observation that produced it, so auditors get evidence rather than
             dashboard screenshots.
           </p>
@@ -356,7 +362,7 @@ export function SecurityProducts() {
           {PRODUCTS.map((p, i) => (
             <Link
               key={p.name}
-              href={`/products#${p.slug}`}
+              href={productHref(p.slug)}
               style={{ "--i": i } as React.CSSProperties}
               className="sp-card group flex flex-col rounded-2xl border border-line bg-white p-7 md:p-8 shadow-card transition-all hover:-translate-y-1 hover:shadow-cardHover hover:border-sky/40"
             >

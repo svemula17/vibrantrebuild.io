@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { navigationItems, siteSettings } from "@/content/site-content";
+import { isProductPath, productNav } from "@/content/product-nav";
 import logoSrc from "@/vibrant-logo-header.png";
 
 /* Services mega-menu, grouped like the big-firm pattern, all Vibrant content.
@@ -109,16 +110,23 @@ const SERVICES_MENU: { heading: string; links: MenuLink[] }[] = [
   }
 ];
 
-/* Products are Vibrant's own tools, not a service line. They only make sense
-   once the reader is already inside the security practice, so the entry
-   appears there and nowhere else. */
+/* The desktop row. Resources is pulled out of the list and shown as the
+   button on the right. */
+const DESKTOP_NAV = navigationItems.filter((item) => item.href !== "/resources");
+const SERVICES_INDEX = DESKTOP_NAV.findIndex((item) => item.href === "/services");
 
-/* The mobile drawer reads this rather than navigationItems directly: Industries
-   lives inside the Services mega-menu on desktop, which never renders below lg. */
-/* navigationItems now carries Industries, so the drawer just appends the
-   Company sub-links, which have no top-level home on mobile. */
-const MOBILE_NAV: { href: string; label: string }[] = [
-  ...navigationItems.filter((n) => n.href !== "/about"),
+/* The mobile drawer reads this rather than navigationItems directly. It is a
+   flat list: the three products follow "Products" as indented rows (on
+   desktop they are that item's dropdown), and the Company sub-links, which
+   have no top-level home on mobile, are appended. */
+const MOBILE_NAV: { href: string; label: string; blurb?: string; sub?: boolean }[] = [
+  ...navigationItems
+    .filter((n) => n.href !== "/about")
+    .flatMap((n) =>
+      n.href === "/products"
+        ? [n, ...productNav.map((p) => ({ href: p.href, label: p.name, blurb: p.label, sub: true }))]
+        : [n]
+    ),
   { href: "/about", label: "About Us" },
   { href: "/team", label: "Leadership" },
   { href: "/careers", label: "Careers" },
@@ -137,21 +145,39 @@ const ABOUT_MENU: [string, string][] = [
   ["Core Values", "/about#values"]
 ];
 
+/* The two small dropdowns that hang from a nav item: Products (the three
+   products, each with a line saying what it is) and Company. Keyed by the
+   nav item's href. Services is not here: its menu is the full-width panel. */
+type ListLink = { label: string; href: string; blurb?: string };
+const NAV_LISTS: Record<string, { id: string; links: ListLink[] }> = {
+  "/products": {
+    id: "nav-menu-products",
+    links: productNav.map((p) => ({ label: p.name, href: p.href, blurb: p.label }))
+  },
+  "/about": {
+    id: "nav-menu-company",
+    links: ABOUT_MENU.map(([label, href]) => ({ label, href }))
+  }
+};
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
+  /* Which small dropdown is open, by its nav item's href ("/products" or
+     "/about"), or null. One value, so the two can never be open together. */
+  const [listOpen, setListOpen] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   /* framer-motion writes an inline opacity onto a layoutId element on the
      client that the static export does not contain, so hydration fails with
      React #418. Render the plain span until mounted, then upgrade. */
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  /* Products used to appear in the nav only inside the security practice. It
-     is a top-level item on every page now (navigationItems carries it), so
-     this flag only picks which featured card the Services menu shows. */
+  /* A product's own page lives under /vibrant/, outside /products, but it
+     belongs to the Products item: that is the one to light up there. */
+  const navPath = isProductPath(pathname) ? "/products" : pathname;
+  /* Picks which featured card the Services menu shows. */
   const onSecurity =
-    pathname.startsWith("/services/cybersecurity") || pathname.startsWith("/products");
+    navPath.startsWith("/services/cybersecurity") || navPath.startsWith("/products");
 
   /* Only the most specific match is active. A plain prefix test lit up both
      Cybersecurity and Services on /services/cybersecurity/, because that path
@@ -160,56 +186,118 @@ export function Header() {
      child page with no nav entry of its own (say /services/erp-optimization/)
      still highlights its parent. */
   const activeHref = navigationItems
-    .filter((n) => n.href !== "/" && (pathname === n.href || pathname.startsWith(n.href + "/")))
+    .filter((n) => n.href !== "/" && (navPath === n.href || navPath.startsWith(n.href + "/")))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const aboutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listIntent = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaIntent = useRef<ReturnType<typeof setTimeout> | null>(null);
   const megaScrollRef = useRef<HTMLDivElement>(null);
   /* When hover or focus last opened each menu. A tap on a chevron, and a
      click with a mouse already resting on it, first opens the menu through
      the item's mouseenter and then delivers the click, which toggled it shut
      again: the first tap on a tablet appeared to do nothing. */
   const megaOpenedAt = useRef(0);
-  const aboutOpenedAt = useRef(0);
+  const listOpenedAt = useRef<Record<string, number>>({});
   const JUST_OPENED_MS = 400;
+  /* How long the pointer has to stay on "Services" before its panel opens.
+     Short normally, so a pointer flicked across the header on its way
+     somewhere else does not flash a full-width panel over the page. Longer
+     while the Products or Company list is open: that list is wider than its
+     item, so a hand moving from "Products" down to the right-hand part of
+     the list crosses the "Services" item on the way, and the panel used to
+     open there and take the list away. */
+  const MEGA_INTENT_MS = 90;
+  const MEGA_INTENT_OVER_LIST_MS = 180;
+
+  const clearTimers = () => {
+    for (const t of [closeTimer, listTimer, listIntent, megaIntent]) {
+      if (t.current) clearTimeout(t.current);
+      t.current = null;
+    }
+  };
 
   const openMega = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (listIntent.current) clearTimeout(listIntent.current);
+    if (megaIntent.current) clearTimeout(megaIntent.current);
     if (!servicesOpen) megaOpenedAt.current = Date.now();
     setServicesOpen(true);
+    /* Products sits next to Services: without this, moving the pointer from
+       one to the other left the small list hanging over the panel. */
+    setListOpen(null);
+  };
+  /* The pointer arriving on "Services" or on its open panel. Keyboard focus
+     does not wait: it calls openMega directly. */
+  const hoverMega = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (megaIntent.current) clearTimeout(megaIntent.current);
+    if (servicesOpen) return;
+    megaIntent.current = setTimeout(openMega, listOpen ? MEGA_INTENT_OVER_LIST_MS : MEGA_INTENT_MS);
   };
   const scheduleMegaClose = () => {
+    if (megaIntent.current) clearTimeout(megaIntent.current);
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => setServicesOpen(false), 150);
   };
   /* Hover alone strands touch users: tapping "Services" or "Company" just
      navigates, so the menu is unreachable on a phone or a trackpad tap. The
-     chevron is a real button that toggles, which also makes both menus
-     keyboard-operable. */
-  const toggleMega = () => {
+     chevron is a real button that toggles, which also makes the menus
+     keyboard-operable.
+     The "just opened" guard is for a pointer only (a click made by Enter or
+     Space reports detail 0 and always toggles), and it is used up by the
+     click it protects, so the next click closes the menu however soon it
+     comes. */
+  const toggleMega = (e: ReactMouseEvent) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    const justOpened = Date.now() - megaOpenedAt.current < JUST_OPENED_MS;
-    setAboutOpen(false);
+    if (megaIntent.current) clearTimeout(megaIntent.current);
+    const justOpened = e.detail !== 0 && Date.now() - megaOpenedAt.current < JUST_OPENED_MS;
+    megaOpenedAt.current = 0;
+    setListOpen(null);
     setServicesOpen((v) => (v && justOpened ? true : !v));
   };
-  const toggleAbout = () => {
-    if (aboutTimer.current) clearTimeout(aboutTimer.current);
-    const justOpened = Date.now() - aboutOpenedAt.current < JUST_OPENED_MS;
+  const toggleList = (href: string, e: ReactMouseEvent) => {
+    if (listTimer.current) clearTimeout(listTimer.current);
+    if (listIntent.current) clearTimeout(listIntent.current);
+    if (megaIntent.current) clearTimeout(megaIntent.current);
+    const justOpened = e.detail !== 0 && Date.now() - (listOpenedAt.current[href] ?? 0) < JUST_OPENED_MS;
+    listOpenedAt.current[href] = 0;
     setServicesOpen(false);
-    setAboutOpen((v) => (v && justOpened ? true : !v));
+    setListOpen((cur) => (cur === href ? (justOpened ? href : null) : href));
   };
 
-  const openAbout = () => {
-    if (aboutTimer.current) clearTimeout(aboutTimer.current);
-    if (!aboutOpen) aboutOpenedAt.current = Date.now();
-    setAboutOpen(true);
+  const openList = (href: string) => {
+    if (listTimer.current) clearTimeout(listTimer.current);
+    if (megaIntent.current) clearTimeout(megaIntent.current);
+    if (listOpen !== href) listOpenedAt.current[href] = Date.now();
+    setListOpen(href);
   };
-  const scheduleAboutClose = () => {
-    if (aboutTimer.current) clearTimeout(aboutTimer.current);
-    aboutTimer.current = setTimeout(() => setAboutOpen(false), 150);
+  /* The pointer arriving on an item that has a list. While the Services panel
+     is open the list waits a moment: a hand travelling from "Services" down
+     to the panel's left columns crosses "Products" on the way, and the list
+     would otherwise drop over the links it was heading for. Once it does
+     open, the panel closes, so the two are never stacked. */
+  const hoverList = (href: string) => {
+    if (listIntent.current) clearTimeout(listIntent.current);
+    if (!servicesOpen) {
+      openList(href);
+      return;
+    }
+    listIntent.current = setTimeout(() => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      setServicesOpen(false);
+      openList(href);
+    }, 160);
+  };
+  /* Closes only the list it was started for: a late timer from Products must
+     not shut Company, which may have opened since. */
+  const scheduleListClose = (href: string) => {
+    if (listIntent.current) clearTimeout(listIntent.current);
+    if (listTimer.current) clearTimeout(listTimer.current);
+    listTimer.current = setTimeout(() => setListOpen((cur) => (cur === href ? null : cur)), 150);
   };
 
   useEffect(() => setMounted(true), []);
@@ -221,21 +309,35 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  /* A new page closes everything, and drops any timer still waiting: a tap
+     on a nav link starts the hover timers too, and one of them used to fire
+     after the navigation and open a list over the page just arrived at. */
   useEffect(() => {
+    clearTimers();
     setOpen(false);
     setServicesOpen(false);
-    setAboutOpen(false);
+    setListOpen(null);
+    return clearTimers;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   /* Dropdowns: Escape and outside-click close them */
   useEffect(() => {
-    if (!servicesOpen && !aboutOpen) return;
+    if (!servicesOpen && !listOpen) return;
     const closeAll = () => {
+      clearTimers();
       setServicesOpen(false);
-      setAboutOpen(false);
+      setListOpen(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAll();
+      if (e.key !== "Escape") return;
+      /* A closed menu is inert, so a link inside it that had focus would
+         drop it to the page. Hand focus to the button that owns the menu
+         first; the button does not reopen it (only the link opens on focus). */
+      const at = document.activeElement;
+      const menu = at instanceof HTMLElement ? at.closest<HTMLElement>('[id^="nav-menu-"]') : null;
+      if (menu) headerRef.current?.querySelector<HTMLElement>(`button[aria-controls="${menu.id}"]`)?.focus();
+      closeAll();
     };
     const onDown = (e: MouseEvent) => {
       if (!headerRef.current?.contains(e.target as Node)) closeAll();
@@ -246,7 +348,7 @@ export function Header() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [servicesOpen, aboutOpen]);
+  }, [servicesOpen, listOpen]);
 
   /* The Services scroller, each time it opens. Back to the top: it kept the
      position it was left at, so it could reopen with its headings under the
@@ -307,7 +409,7 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      /* Both menus open when their nav link takes focus. Close them once
+      /* The menus open when their nav link takes focus. Close them once
          focus lands outside the header, so neither is left open over the page
          below. This is the only close-on-blur for Services: its panel follows
          Resources in tab order, so closing it when focus left the nav item
@@ -317,7 +419,7 @@ export function Header() {
         const to = e.relatedTarget;
         if (to instanceof Node && !e.currentTarget.contains(to)) {
           setServicesOpen(false);
-          setAboutOpen(false);
+          setListOpen(null);
         }
       }}
       className={`sticky top-0 z-40 w-full relative transition-all duration-300 ${
@@ -372,38 +474,56 @@ export function Header() {
             the row there were 28px of header between the two, and a slow
             hand lost the menu on the way down. */}
         <nav className="hidden lg:flex items-center self-stretch gap-0.5" aria-label="Primary">
-          {navigationItems.filter((item) => item.href !== "/resources").map((item) => {
+          {DESKTOP_NAV.map((item, index) => {
             const active = item.href === "/" ? pathname === "/" : item.href === activeHref;
             const isServices = item.href === "/services";
-            const isAbout = item.href === "/about";
-            const hasMenu = isServices || isAbout;
-            const menuOpen = isServices ? servicesOpen : isAbout ? aboutOpen : false;
-            const openFn = isServices ? openMega : isAbout ? openAbout : undefined;
-            const closeFn = isServices ? scheduleMegaClose : isAbout ? scheduleAboutClose : undefined;
-            const toggleFn = isServices ? toggleMega : isAbout ? toggleAbout : undefined;
+            const list = NAV_LISTS[item.href];
+            const hasMenu = isServices || !!list;
+            const menuOpen = isServices ? servicesOpen : list ? listOpen === item.href : false;
+            /* A list that comes before Services in the row (Products) closes
+               the panel when focus reaches it, as the pointer does; the two
+               were drawn on top of each other. Company comes after Services
+               and must not: the panel's links follow it in the tab order. */
+            const focusFn = isServices
+              ? openMega
+              : list
+                ? () => {
+                    if (index < SERVICES_INDEX) setServicesOpen(false);
+                    openList(item.href);
+                  }
+                : undefined;
+            const enterFn = isServices ? hoverMega : list ? () => hoverList(item.href) : undefined;
+            const closeFn = isServices ? scheduleMegaClose : list ? () => scheduleListClose(item.href) : undefined;
+            const toggleFn = isServices
+              ? toggleMega
+              : list
+                ? (e: ReactMouseEvent) => toggleList(item.href, e)
+                : undefined;
             return (
               <span
                 key={item.href}
-                className={`inline-flex items-center${isAbout ? " relative" : ""}${isServices ? " self-stretch" : ""}`}
-                onMouseEnter={openFn}
+                className={`inline-flex items-center${list ? " relative" : ""}${isServices ? " self-stretch" : ""}`}
+                onMouseEnter={enterFn}
                 onMouseLeave={closeFn}
-                /* Company's list sits inside this item, so it can close as
-                   soon as focus moves on to the next one. Left open, it
-                   covered the Services panel's links further along the tab
+                /* A list (Products, Company) sits inside its item, so it can
+                   close as soon as focus moves on to the next one. Left open,
+                   it covered the Services panel's links further along the tab
                    order. Services cannot do the same: its panel comes after
                    Resources, so it waits for focus to leave the header. */
                 onBlur={
-                  isAbout
+                  list
                     ? (e) => {
                         const to = e.relatedTarget;
-                        if (to instanceof Node && !e.currentTarget.contains(to)) setAboutOpen(false);
+                        if (to instanceof Node && !e.currentTarget.contains(to)) {
+                          setListOpen((cur) => (cur === item.href ? null : cur));
+                        }
                       }
                     : undefined
                 }
               >
                 <Link
                   href={item.href}
-                  onFocus={openFn}
+                  onFocus={focusFn}
                   className={`relative inline-flex items-center gap-1 px-2 xl:px-2.5 py-2 text-[13px] font-medium rounded-full whitespace-nowrap transition-colors ${
                     active ? "text-navy-700" : "text-ink/70 hover:text-brand-700"
                   }`}
@@ -426,9 +546,12 @@ export function Header() {
                     type="button"
                     onClick={toggleFn}
                     aria-expanded={menuOpen}
-                    aria-haspopup="true"
+                    aria-controls={isServices ? "nav-menu-services" : list?.id}
                     aria-label={`${item.label} menu`}
-                    className="-ml-1 grid h-7 w-6 place-items-center rounded-full text-ink/70 hover:text-brand-700 transition-colors"
+                    /* relative: the link before it is positioned and was
+                       painted over the button's first 4px, leaving 20px to
+                       hit. */
+                    className="relative -ml-1 grid h-7 w-6 place-items-center rounded-full text-ink/70 hover:text-brand-700 transition-colors"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -441,27 +564,42 @@ export function Header() {
                   </button>
                 )}
 
-                {/* Compact About dropdown, anchored to the nav item */}
-                {isAbout && (
+                {/* Compact dropdown (Products, Company), anchored to the nav
+                    item. The links are in the server HTML on every page. */}
+                {list && (
                   <div
-                    inert={!aboutOpen}
-                    aria-hidden={!aboutOpen}
+                    id={list.id}
+                    inert={!menuOpen}
+                    aria-hidden={!menuOpen}
                     className={`absolute left-0 top-full z-50 w-64 pt-2 transition-all duration-200 ease-brand ${
-                      aboutOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1 pointer-events-none"
+                      menuOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1 pointer-events-none"
                     }`}
                   >
                     {/* Scrolls inside a short window instead of ending below
                         the fold; 2.5rem covers the home page strip and the
                         gap above the list. */}
                     <div className="max-h-[calc(100dvh-var(--hdr-h)-2.5rem)] overflow-y-auto scroll-py-1 rounded-xl border border-black/10 shadow-cardHover divide-y divide-white/15 bg-brand-gradient">
-                      {ABOUT_MENU.map(([label, href]) => (
+                      {list.links.map((l) => (
                         <Link
-                          key={href}
-                          href={href}
-                          onClick={() => setAboutOpen(false)}
-                          className="block px-4 py-2.5 text-sm text-white hover:bg-black/15 transition-colors"
+                          key={l.href}
+                          href={l.href}
+                          onClick={() => setListOpen(null)}
+                          aria-current={pathname.replace(/\/$/, "") === l.href ? "page" : undefined}
+                          /* The focus mark is drawn inside the row. The
+                             site's ring sits outside its element, and this
+                             scrolling box cut it down to one thin line. */
+                          className="block px-4 py-2.5 text-sm text-white hover:bg-black/15 aria-[current=page]:bg-black/20 transition-colors focus-visible:rounded-none focus-visible:bg-black/25 focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0"
                         >
-                          {label}
+                          {l.blurb ? (
+                            <>
+                              <span className="block font-semibold">{l.label}</span>
+                              {/* Full white, not a tint: at this size the
+                                  light end of the gradient leaves no room. */}
+                              <span className="mt-0.5 block text-xs leading-snug">{l.blurb}</span>
+                            </>
+                          ) : (
+                            l.label
+                          )}
                         </Link>
                       ))}
                     </div>
@@ -520,8 +658,9 @@ export function Header() {
 
       {/* Services mega-menu, full-width panel under the header, desktop only */}
       <div
-        onMouseEnter={openMega}
+        onMouseEnter={hoverMega}
         onMouseLeave={scheduleMegaClose}
+        id="nav-menu-services"
         inert={!servicesOpen}
         aria-hidden={!servicesOpen}
         aria-label="Services menu"
@@ -598,7 +737,7 @@ export function Header() {
 
                 {/* The Explore column runs shortest, so it takes the featured
                     card. Inside the security practice that card is the three
-                    products, each landing on its own section. */}
+                    products, each landing on its own page. */}
                 {isExplore && (
                   onSecurity ? (
                     <div className="mt-5 rounded-xl border border-white/25 bg-black/15 p-4">
@@ -606,11 +745,7 @@ export function Header() {
                         Built by Vibrant
                       </p>
                       <ul className="mt-2.5 space-y-1.5">
-                        {[
-                          ["kaveo", "Cloud security posture", "/products#kaveo"],
-                          ["Vectasec", "Integration security", "/products#vectasec"],
-                          ["Aegis", "AI agent security", "/products#aegis"]
-                        ].map(([name, kind, href]) => (
+                        {productNav.map(({ name, label: kind, href }) => (
                           <li key={name}>
                             <Link
                               href={href}
@@ -678,9 +813,12 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="py-3 text-base font-medium text-navy-700 border-b border-line last:border-0"
+                className={`py-3 text-base text-navy-700 border-b border-line last:border-0 ${
+                  item.sub ? "pl-5 font-normal" : "font-medium"
+                }`}
               >
                 {item.label}
+                {item.blurb && <span className="text-sm text-muted"> · {item.blurb}</span>}
               </Link>
             ))}
           </nav>

@@ -91,7 +91,14 @@ const SITE_REDIRECTS = {
   strategic: "/services/erp-optimization/",       // "NetSuite ERP, CRM & Accounting"
   "transform-2": "/services/ai-digital-experience/", // "Digital Transformation"
   value: "/about/#values",
-  vision: "/about/#vision"
+  vision: "/about/#vision",
+  // Each product has its own page under /vibrant/. The folder itself has no
+  // page, so a trimmed address goes to the overview, and the addresses a
+  // visitor is most likely to guess go to the product.
+  vibrant: "/products/",
+  "products/aegis": "/vibrant/aegis/",
+  "products/kaveo": "/vibrant/kaveo/",
+  "products/vectasec": "/vibrant/vectasec/"
 };
 
 const root = path.join(process.cwd(), "out");
@@ -115,6 +122,6 @@ for (const [from, to] of Object.entries(SITE_REDIRECTS)) {
 }
 
 console.log(
-  `legacy-redirects: wrote ${siteWritten} WordPress-era redirect stubs` +
+  `legacy-redirects: wrote ${siteWritten} site redirect stubs (WordPress-era paths and product shortcuts)` +
     (skipped.length ? ` (skipped, real page exists: ${skipped.join(", ")})` : "")
 );

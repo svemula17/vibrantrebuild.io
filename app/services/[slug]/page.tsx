@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { productNav } from "@/content/product-nav";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
@@ -243,14 +244,13 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <>
             <div className="cy-prodstrip mt-8">
               <span className="cy-prodlabel">Our own tools</span>
-              {[
-                ["kaveo", "Cloud security posture", "#product-kaveo"],
-                ["Vectasec", "Integration security", "#product-vectasec"],
-                ["Aegis", "AI agent security", "#product-aegis"]
-              ].map(([name, kind, href]) => (
-                <Link key={name} href={href} className="cy-prod">
+              {/* Site order (Aegis, kaveo, Vectasec). These land on the
+                  product's section further down this page; each section
+                  links on to the product's own page. */}
+              {productNav.map(({ slug, name, label }) => (
+                <Link key={slug} href={`#product-${slug}`} className="cy-prod">
                   <b>{name}</b>
-                  {kind}
+                  {label}
                 </Link>
               ))}
             </div>

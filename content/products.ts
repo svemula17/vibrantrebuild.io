@@ -1,5 +1,6 @@
 /**
- * The three security products, in depth. Used by /products.
+ * The three security products, in depth. Used by /products (the overview)
+ * and by each product's own page under /vibrant/.
  *
  * This is the product owner's own fact-checked copy, carried over as written:
  * no invented numbers, customers, certifications or benchmarks, and the limits
@@ -26,6 +27,205 @@ export interface ProductStory {
 }
 
 export const productStories: ProductStory[] = [
+  /* ------------------------------------------------------------------ Aegis */
+  {
+    slug: "aegis",
+    headline: "Every MCP tool call, checked before it runs.",
+    subhead:
+      "Aegis is a gateway between your AI agents and your MCP servers that authenticates, authorizes and scans every tool call, for teams connecting agents to systems where a wrong call has consequences.",
+    problem: {
+      eyebrow: "The problem",
+      heading: "An agent with tools is a new kind of caller.",
+      items: [
+        {
+          title: "Any tool, any argument",
+          body: "Connect an agent to an MCP server and it can call every tool that server exposes, with whatever arguments a prompt steers it towards. The server rarely knows who is asking.",
+        },
+        {
+          title: "Definitions change underneath you",
+          body: "A tool you reviewed last week can ship a new description or schema today, and a lookalike server can register a name that shadows a trusted one.",
+        },
+        {
+          title: "Results carry things back",
+          body: "A tool response can return keys, tokens or personal data straight into the model's context, and from there into logs and transcripts nobody meant to keep.",
+        },
+      ],
+    },
+    how: {
+      eyebrow: "How it works",
+      heading: "One checkpoint, in a fixed order.",
+      steps: [
+        {
+          title: "Identify the caller",
+          body: "Once you configure a verifier, every request must carry a bearer JWT, checked against your identity provider's JWKS. The tenant comes from a claim, and every layer after this is scoped to it.",
+        },
+        {
+          title: "Decide before forwarding",
+          body: "Kill-switch, per-tool policy, approval hold, schema validation, and injection and egress scanning run in order. A refused call never reaches your server, and each refusal carries its own JSON-RPC code.",
+        },
+        {
+          title: "Check the result, then record it",
+          body: "The response is scanned for secrets and personal data, which are redacted by default. The decision is appended to a hash-chained audit log keyed by a secret the database never sees.",
+        },
+      ],
+    },
+    capabilities: {
+      eyebrow: "Capabilities",
+      heading: "The controls tool use actually needs.",
+      items: [
+        {
+          title: "Per-tool policy",
+          detail:
+            "Allow, deny or approve per role, server and tool pattern. Deny wins, a call that matches no rule is denied, and tools/list hides what a caller cannot reach.",
+        },
+        {
+          title: "Approval holds",
+          detail:
+            "An approve policy holds the call. The operator sees argument names and size, never values. An approval admits that exact call once, it expires, and nobody can approve their own request.",
+        },
+        {
+          title: "Kill-switch",
+          detail:
+            "Stop traffic for a tenant, a server or a single tool without waiting for a policy refresh. Every replica picks it up within one refresh interval.",
+        },
+        {
+          title: "Tool pinning",
+          detail:
+            "Each tool's name, description and schema are hashed on first sight. A later change quarantines the tool until an operator re-pins it. Pins are held per replica and reset on restart, and pinning is trust-on-first-use, so review a server before you register it.",
+        },
+        {
+          title: "Argument and response scanning",
+          detail:
+            "Pattern rules check every string in a call's parameters, keys included, for shell and prompt injection. Credentials, card numbers and SSNs are refused on the way out and redacted on the way back.",
+        },
+        {
+          title: "A verifiable audit chain",
+          detail:
+            "Each allow, deny, block and error is sealed with an HMAC over the previous row. The verify endpoint recomputes the chain and names the first row that breaks.",
+        },
+      ],
+    },
+    outcomes: [
+      {
+        title: "Agents get the tools they need, not all of them",
+        body: "Policy is per tool, so an agent can read tickets without being able to close them, and a tool no rule allows is denied.",
+      },
+      {
+        title: "Risky actions have a person behind them",
+        body: "Mark a tool such as a branch delete or a refund for approval, and each call is held and runs only when the caller re-sends it after an operator approves that one call with those exact arguments.",
+      },
+      {
+        title: "An audit trail you can check, not just read",
+        body: "Editing, inserting, deleting or reordering rows breaks the chain while the gateway runs, and an operator can run the check on demand.",
+      },
+    ],
+    comparison: {
+      heading: "Aegis and generic API gateways",
+      ours: "Aegis",
+      theirs: "Generic API gateways",
+      rows: [
+        {
+          aspect: "Unit of control",
+          ours: "The MCP tool call: which server, which tool, which arguments",
+          theirs: "The HTTP route and method",
+        },
+        {
+          aspect: "Protocol awareness",
+          ours: "Speaks MCP; filters tools/list per caller and routes each call to the server that owns the tool",
+          theirs: "Sees JSON-RPC as an opaque request body unless extended with custom plugins",
+        },
+        {
+          aspect: "Tool integrity",
+          ours: "Pins tool definitions and quarantines changes",
+          theirs: "No notion of a tool definition",
+        },
+        {
+          aspect: "Human approval",
+          ours: "Built-in hold for a specific call, single-use and time-bound",
+          theirs: "Not usually part of the request path",
+        },
+        {
+          aspect: "Scope and maturity",
+          ours: "Tool traffic only, pre-1.0; MCP resources and prompts are not proxied",
+          theirs: "Mature, general-purpose and suited to any HTTP traffic",
+        },
+      ],
+    },
+    rollout: [
+      {
+        phase: "Evaluate",
+        title: "Run it locally",
+        body: "Start the Compose stack with its mock MCP servers and send a first tool call through the gateway to see each check and refusal code.",
+      },
+      {
+        phase: "Observe",
+        title: "Front one server",
+        body: "Put Aegis in front of one server with a narrow allow policy, and run the threat checks in monitor mode to see what they would refuse.",
+      },
+      {
+        phase: "Enforce",
+        title: "Turn the controls on",
+        body: "Configure your identity provider's JWKS, Postgres for policy and ClickHouse with a strong audit key, then enforce threat checks and add approval holds for risky tools.",
+      },
+      {
+        phase: "Scale",
+        title: "Deploy with Helm",
+        body: "Move to the hardened Helm chart, enable NetworkPolicy and confirm your CNI enforces it, and schedule audit-chain verification.",
+      },
+    ],
+    audiences: [
+      {
+        team: "Platform engineering",
+        need: "One place to put agent traffic under policy.",
+        answer:
+          "A reverse proxy your clients point at. MCP servers stay where they are, and the Helm chart ships hardened defaults.",
+      },
+      {
+        team: "Security",
+        need: "Know what agents did, and be able to prove it.",
+        answer:
+          "Every decision lands in a hash-chained log with the control that made it, and the chain can be verified.",
+      },
+      {
+        team: "AI and agent teams",
+        need: "Ship agents without a review meeting for every tool.",
+        answer:
+          "Allow the safe tools, hold the few risky ones for approval, and handle refusals by their distinct error codes.",
+      },
+    ],
+    faq: [
+      {
+        q: "Do I need to change my MCP servers or clients?",
+        a: "Not if your servers speak MCP over Streamable HTTP. Point your client at the gateway's /mcp endpoint and have it send a bearer token. Your servers stay where they are, behind the gateway, and you register them in the server catalog. Aegis builds each upstream request itself and never passes your client's headers through. It does not launch stdio servers.",
+      },
+      {
+        q: "Which MCP features does Aegis support?",
+        a: "The tools surface. Aegis answers initialize and ping itself, serves tools/list from the tools it discovered, filtered to what each caller may reach, and forwards tools/call to the server that owns the tool. Notifications are acknowledged. MCP resources and prompts are not proxied today, and any other method returns a method-not-found error.",
+      },
+      {
+        q: "Is Aegis open source?",
+        a: "Aegis is open core. The gateway core is MIT-licensed and runs on its own: the proxy, authentication, policy, threat detection, the audit log, approvals, the kill-switch and the Compose and Helm deployments. Billing, SSO and SCIM, the SIEM and alert connectors, the credential broker and per-tenant namespace guardrails are commercial. The source is not in a public repository today; we share it during an evaluation.",
+      },
+      {
+        q: "How much latency does Aegis add?",
+        a: "We do not publish a latency or throughput figure. Internal load tests exist, but they are not an independent benchmark and do not run in CI, and tail latency depends heavily on the host. Checks run cheapest first, and audit writes never block a call. Measure on your own hardware during an evaluation; we walk through every stage a call passes through.",
+      },
+      {
+        q: "What happens if Redis, Postgres or ClickHouse goes down?",
+        a: "Each has a defined posture. Redis is required: the gateway will not start without it, and while it is unreachable tool calls fail with HTTP 500; kill-switches already in force stay in force, and rate limiting fails open. If Postgres drops, approval-gated calls fail closed and policy keeps its last snapshot. The audit store never blocks traffic; if ClickHouse is unreachable at startup, auditing stays off until restart, and a later failed write is dropped and logged.",
+      },
+      {
+        q: "Does Aegis stop prompt injection?",
+        a: "It reduces the risk; it does not end it. Injection detection uses pattern rules over every string in a call's parameters, including keys, and refuses matches before the call is forwarded. It does not scan tool responses or tool descriptions for injection, and no pattern set is a complete defense. Pair it with per-tool policy and approval holds for tools that change state.",
+      },
+      {
+        q: "Can one deployment serve several tenants?",
+        a: "Yes. The tenant comes from a JWT claim, and routing, tools/list, policy, circuit breakers and the audit log are all scoped to it, so one tenant cannot tell another exists. You can restrict an instance to named tenants, and the Helm chart has an isolated mode that installs one release per tenant. Backing stores are still yours to separate.",
+      },
+    ],
+    ctaNote: "The source is shared during an evaluation; the gateway core is MIT-licensed.",
+  },
+
   /* ------------------------------------------------------------------ kaveo */
   {
     slug: "kaveo",
@@ -228,205 +428,6 @@ export const productStories: ProductStory[] = [
       },
     ],
     ctaNote: "Runs as a Docker Compose stack in your environment.",
-  },
-
-  /* ------------------------------------------------------------------ Aegis */
-  {
-    slug: "aegis",
-    headline: "Every MCP tool call, checked before it runs.",
-    subhead:
-      "Aegis is a gateway between your AI agents and your MCP servers that authenticates, authorizes and scans every tool call, for teams connecting agents to systems where a wrong call has consequences.",
-    problem: {
-      eyebrow: "The problem",
-      heading: "An agent with tools is a new kind of caller.",
-      items: [
-        {
-          title: "Any tool, any argument",
-          body: "Connect an agent to an MCP server and it can call every tool that server exposes, with whatever arguments a prompt steers it towards. The server rarely knows who is asking.",
-        },
-        {
-          title: "Definitions change underneath you",
-          body: "A tool you reviewed last week can ship a new description or schema today, and a lookalike server can register a name that shadows a trusted one.",
-        },
-        {
-          title: "Results carry things back",
-          body: "A tool response can return keys, tokens or personal data straight into the model's context, and from there into logs and transcripts nobody meant to keep.",
-        },
-      ],
-    },
-    how: {
-      eyebrow: "How it works",
-      heading: "One checkpoint, in a fixed order.",
-      steps: [
-        {
-          title: "Identify the caller",
-          body: "Once you configure a verifier, every request must carry a bearer JWT, checked against your identity provider's JWKS. The tenant comes from a claim, and every layer after this is scoped to it.",
-        },
-        {
-          title: "Decide before forwarding",
-          body: "Kill-switch, per-tool policy, approval hold, schema validation, and injection and egress scanning run in order. A refused call never reaches your server, and each refusal carries its own JSON-RPC code.",
-        },
-        {
-          title: "Check the result, then record it",
-          body: "The response is scanned for secrets and personal data, which are redacted by default. The decision is appended to a hash-chained audit log keyed by a secret the database never sees.",
-        },
-      ],
-    },
-    capabilities: {
-      eyebrow: "Capabilities",
-      heading: "The controls tool use actually needs.",
-      items: [
-        {
-          title: "Per-tool policy",
-          detail:
-            "Allow, deny or approve per role, server and tool pattern. Deny wins, a call that matches no rule is denied, and tools/list hides what a caller cannot reach.",
-        },
-        {
-          title: "Approval holds",
-          detail:
-            "An approve policy holds the call. The operator sees argument names and size, never values. An approval admits that exact call once, it expires, and nobody can approve their own request.",
-        },
-        {
-          title: "Kill-switch",
-          detail:
-            "Stop traffic for a tenant, a server or a single tool without waiting for a policy refresh. Every replica picks it up within one refresh interval.",
-        },
-        {
-          title: "Tool pinning",
-          detail:
-            "Each tool's name, description and schema are hashed on first sight. A later change quarantines the tool until an operator re-pins it. Pins are held per replica and reset on restart, and pinning is trust-on-first-use, so review a server before you register it.",
-        },
-        {
-          title: "Argument and response scanning",
-          detail:
-            "Pattern rules check every string in a call's parameters, keys included, for shell and prompt injection. Credentials, card numbers and SSNs are refused on the way out and redacted on the way back.",
-        },
-        {
-          title: "A verifiable audit chain",
-          detail:
-            "Each allow, deny, block and error is sealed with an HMAC over the previous row. The verify endpoint recomputes the chain and names the first row that breaks.",
-        },
-      ],
-    },
-    outcomes: [
-      {
-        title: "Agents get the tools they need, not all of them",
-        body: "Policy is per tool, so an agent can read tickets without being able to close them, and a tool no rule allows is denied.",
-      },
-      {
-        title: "Risky actions have a person behind them",
-        body: "Mark a tool such as a branch delete or a refund for approval, and each call is held and runs only when the caller re-sends it after an operator approves that one call with those exact arguments.",
-      },
-      {
-        title: "An audit trail you can check, not just read",
-        body: "Editing, inserting, deleting or reordering rows breaks the chain while the gateway runs, and an operator can run the check on demand.",
-      },
-    ],
-    comparison: {
-      heading: "Aegis and generic API gateways",
-      ours: "Aegis",
-      theirs: "Generic API gateways",
-      rows: [
-        {
-          aspect: "Unit of control",
-          ours: "The MCP tool call: which server, which tool, which arguments",
-          theirs: "The HTTP route and method",
-        },
-        {
-          aspect: "Protocol awareness",
-          ours: "Speaks MCP; filters tools/list per caller and routes each call to the server that owns the tool",
-          theirs: "Sees JSON-RPC as an opaque request body unless extended with custom plugins",
-        },
-        {
-          aspect: "Tool integrity",
-          ours: "Pins tool definitions and quarantines changes",
-          theirs: "No notion of a tool definition",
-        },
-        {
-          aspect: "Human approval",
-          ours: "Built-in hold for a specific call, single-use and time-bound",
-          theirs: "Not usually part of the request path",
-        },
-        {
-          aspect: "Scope and maturity",
-          ours: "Tool traffic only, pre-1.0; MCP resources and prompts are not proxied",
-          theirs: "Mature, general-purpose and suited to any HTTP traffic",
-        },
-      ],
-    },
-    rollout: [
-      {
-        phase: "Evaluate",
-        title: "Run it locally",
-        body: "Start the Compose stack with its mock MCP servers and send a first tool call through the gateway to see each check and refusal code.",
-      },
-      {
-        phase: "Observe",
-        title: "Front one server",
-        body: "Put Aegis in front of one server with a narrow allow policy, and run the threat checks in monitor mode to see what they would refuse.",
-      },
-      {
-        phase: "Enforce",
-        title: "Turn the controls on",
-        body: "Configure your identity provider's JWKS, Postgres for policy and ClickHouse with a strong audit key, then enforce threat checks and add approval holds for risky tools.",
-      },
-      {
-        phase: "Scale",
-        title: "Deploy with Helm",
-        body: "Move to the hardened Helm chart, enable NetworkPolicy and confirm your CNI enforces it, and schedule audit-chain verification.",
-      },
-    ],
-    audiences: [
-      {
-        team: "Platform engineering",
-        need: "One place to put agent traffic under policy.",
-        answer:
-          "A reverse proxy your clients point at. MCP servers stay where they are, and the Helm chart ships hardened defaults.",
-      },
-      {
-        team: "Security",
-        need: "Know what agents did, and be able to prove it.",
-        answer:
-          "Every decision lands in a hash-chained log with the control that made it, and the chain can be verified.",
-      },
-      {
-        team: "AI and agent teams",
-        need: "Ship agents without a review meeting for every tool.",
-        answer:
-          "Allow the safe tools, hold the few risky ones for approval, and handle refusals by their distinct error codes.",
-      },
-    ],
-    faq: [
-      {
-        q: "Do I need to change my MCP servers or clients?",
-        a: "Not if your servers speak MCP over Streamable HTTP. Point your client at the gateway's /mcp endpoint and have it send a bearer token. Your servers stay where they are, behind the gateway, and you register them in the server catalog. Aegis builds each upstream request itself and never passes your client's headers through. It does not launch stdio servers.",
-      },
-      {
-        q: "Which MCP features does Aegis support?",
-        a: "The tools surface. Aegis answers initialize and ping itself, serves tools/list from the tools it discovered, filtered to what each caller may reach, and forwards tools/call to the server that owns the tool. Notifications are acknowledged. MCP resources and prompts are not proxied today, and any other method returns a method-not-found error.",
-      },
-      {
-        q: "Is Aegis open source?",
-        a: "Aegis is open core. The gateway core is MIT-licensed and runs on its own: the proxy, authentication, policy, threat detection, the audit log, approvals, the kill-switch and the Compose and Helm deployments. Billing, SSO and SCIM, the SIEM and alert connectors, the credential broker and per-tenant namespace guardrails are commercial. The source is not in a public repository today; we share it during an evaluation.",
-      },
-      {
-        q: "How much latency does Aegis add?",
-        a: "We do not publish a latency or throughput figure. Internal load tests exist, but they are not an independent benchmark and do not run in CI, and tail latency depends heavily on the host. Checks run cheapest first, and audit writes never block a call. Measure on your own hardware during an evaluation; we walk through every stage a call passes through.",
-      },
-      {
-        q: "What happens if Redis, Postgres or ClickHouse goes down?",
-        a: "Each has a defined posture. Redis is required: the gateway will not start without it, and while it is unreachable tool calls fail with HTTP 500; kill-switches already in force stay in force, and rate limiting fails open. If Postgres drops, approval-gated calls fail closed and policy keeps its last snapshot. The audit store never blocks traffic; if ClickHouse is unreachable at startup, auditing stays off until restart, and a later failed write is dropped and logged.",
-      },
-      {
-        q: "Does Aegis stop prompt injection?",
-        a: "It reduces the risk; it does not end it. Injection detection uses pattern rules over every string in a call's parameters, including keys, and refuses matches before the call is forwarded. It does not scan tool responses or tool descriptions for injection, and no pattern set is a complete defense. Pair it with per-tool policy and approval holds for tools that change state.",
-      },
-      {
-        q: "Can one deployment serve several tenants?",
-        a: "Yes. The tenant comes from a JWT claim, and routing, tools/list, policy, circuit breakers and the audit log are all scoped to it, so one tenant cannot tell another exists. You can restrict an instance to named tenants, and the Helm chart has an isolated mode that installs one release per tenant. Backing stores are still yours to separate.",
-      },
-    ],
-    ctaNote: "The source is shared during an evaluation; the gateway core is MIT-licensed.",
   },
 
   /* --------------------------------------------------------------- Vectasec */
@@ -632,21 +633,31 @@ export const productStories: ProductStory[] = [
 
 export const getProductStory = (slug: string) => productStories.find((s) => s.slug === slug);
 
-/** Name, category and the four facts a buyer checks first. Page order. */
+/** Name, category and the four facts a buyer checks first. Site order:
+    Aegis, kaveo, Vectasec (content/product-nav.ts carries the same order). */
 export interface ProductMeta {
   slug: string;
   name: string;
   category: string;
-  stage: string;
   highlights: { label: string; value: string }[];
 }
 
 export const productMeta: ProductMeta[] = [
   {
+    slug: "aegis",
+    name: "Aegis",
+    category: "AI Agent Security",
+    highlights: [
+      { label: "Policy", value: "Allow, deny or approve per tool" },
+      { label: "Tool definitions", value: "Pinned; changes quarantined" },
+      { label: "Audit log", value: "Hash-chained" },
+      { label: "Core", value: "MIT, source on evaluation" }
+    ]
+  },
+  {
     slug: "kaveo",
     name: "kaveo",
     category: "Cloud Security Posture Management",
-    stage: "Detect",
     highlights: [
       { label: "Vendor egress", value: "None by default" },
       { label: "Scan access", value: "Read-only role" },
@@ -658,24 +669,90 @@ export const productMeta: ProductMeta[] = [
     slug: "vectasec",
     name: "Vectasec",
     category: "Integration Security",
-    stage: "Analyze",
     highlights: [
       { label: "Coverage", value: "Gateways · brokers · meshes" },
       { label: "Credentials", value: "Stay in your network (Collector)" },
       { label: "Self-hosting", value: "Preview" },
       { label: "Detection", value: "Deterministic rules" }
     ]
-  },
-  {
-    slug: "aegis",
-    name: "Aegis",
-    category: "AI Agent Security",
-    stage: "Respond",
-    highlights: [
-      { label: "Policy", value: "Allow, deny or approve per tool" },
-      { label: "Tool definitions", value: "Pinned; changes quarantined" },
-      { label: "Audit log", value: "Hash-chained" },
-      { label: "Core", value: "MIT, source on evaluation" }
-    ]
   }
 ];
+
+/* ── Search-facing wording ──────────────────────────────────────────────
+   Each product has its own page (/vibrant/aegis, /vibrant/kaveo,
+   /vibrant/vectasec), and this is what a search engine reads first on it.
+   The rule is the same as for the copy above: say what the product is in the
+   words a buyer types, and claim nothing the copy does not support.
+     - Aegis reduces prompt-injection risk; it does not "stop" it.
+     - kaveo is deep on AWS and early elsewhere, so it is "for AWS", not
+       "multi-cloud". Self-hosted and air-gapped are kaveo's claims alone.
+     - Vectasec's control plane is hosted, and its Kafka connector cannot yet
+       scan SASL or TLS listeners, so neither "self-hosted" nor "Kafka
+       security" appears in its title.
+   No "best", no "#1", no numbers. */
+export interface ProductSeo {
+  /** The whole <title>. Used as written, without the " | Vibrant Inc"
+      suffix, because it already starts with the company's name. */
+  title: string;
+  /** Meta description, 160 characters or fewer. */
+  description: string;
+  /** The second half of the line under the name, inside the page's h1. */
+  short: string;
+  /** Where it runs, in one line. Stated per product: one line for all three
+      would be false for Vectasec. */
+  deploy: string;
+  /** Meta keywords. Search engines give these little or no weight; they are
+      kept short and true rather than long. */
+  keywords: string[];
+}
+
+export const productSeo: Record<string, ProductSeo> = {
+  aegis: {
+    title: "Vibrant Aegis: MCP Gateway for AI Agent Security",
+    description:
+      "Vibrant Aegis is an MCP gateway for AI agent security. It authenticates, authorizes and scans every tool call, holds risky ones for approval and logs decisions.",
+    short: "MCP gateway",
+    deploy: "Deploys inside your own environment",
+    keywords: [
+      "AI agent security",
+      "MCP gateway",
+      "MCP security",
+      "AI security product",
+      "AI agent tool call authorization",
+      "human approval for AI agents",
+      "AI agent audit log"
+    ]
+  },
+  kaveo: {
+    title: "Vibrant kaveo: Self-Hosted CSPM for AWS Cloud Security",
+    description:
+      "Vibrant kaveo is a self-hosted CSPM for AWS. It scans with a read-only role in your environment and gives findings, attack paths and evidence you can verify.",
+    short: "CSPM",
+    deploy: "Deploys inside your own environment",
+    keywords: [
+      "cloud security posture management",
+      "CSPM",
+      "self-hosted CSPM",
+      "air-gapped CSPM",
+      "AWS security posture",
+      "cloud security product",
+      "cloud compliance evidence"
+    ]
+  },
+  vectasec: {
+    title: "Vibrant Vectasec: Broker, API Gateway & Mesh Security",
+    description:
+      "Vibrant Vectasec reads the configuration of message brokers, API gateways and service meshes, read-only, and reports misconfigurations and service identities.",
+    short: "Brokers, gateways and meshes",
+    deploy: "Hosted control plane · optional Collector",
+    keywords: [
+      "integration security",
+      "message broker security",
+      "API gateway security posture",
+      "service mesh security",
+      "non-human identity inventory",
+      "RabbitMQ security audit",
+      "middleware security"
+    ]
+  }
+};

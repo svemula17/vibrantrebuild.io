@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { insights, resourceGuides, serviceCards, siteSettings } from "@/content/site-content";
 import { industries } from "@/content/industries";
+import { productNav } from "@/content/product-nav";
 
 export const dynamic = "force-static";
 
 /* Stable lastModified — bump on material content changes. A build-time
    new Date() makes every deploy look like a full-site update to crawlers. */
-const LAST_UPDATED = new Date("2026-12-23");
+const LAST_UPDATED = new Date("2026-12-25");
 
 const INSIGHT_DATES: Record<string, string> = {
   "five-signs-your-erp-is-costing-too-much": "2026-07-01",
@@ -37,6 +38,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticRoutes.map((route) => ({
       url: `${siteSettings.siteUrl}${route}/`,
+      lastModified: LAST_UPDATED
+    })),
+    // One page per product, from the same list the header menu uses.
+    ...productNav.map((p) => ({
+      url: `${siteSettings.siteUrl}${p.href}/`,
       lastModified: LAST_UPDATED
     })),
     ...industries.map((ind) => ({
