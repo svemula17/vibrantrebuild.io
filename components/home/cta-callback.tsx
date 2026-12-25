@@ -45,8 +45,8 @@ export function CtaCallback() {
 
           <dl className="mt-8 space-y-4 text-sm">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPhone /></span>
-              <div>
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPhone /></span>
+              <div className="min-w-0">
                 <dt className="text-xs uppercase tracking-[0.16em] text-muted">Call us</dt>
                 <dd className="text-navy-700 font-medium">
                   <a href={`tel:${siteSettings.phonePrimary}`}>{siteSettings.phonePrimary}</a>
@@ -56,8 +56,8 @@ export function CtaCallback() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconMail /></span>
-              <div>
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconMail /></span>
+              <div className="min-w-0">
                 <dt className="text-xs uppercase tracking-[0.16em] text-muted">Email</dt>
                 <dd className="text-navy-700 font-medium">
                   <a href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a>
@@ -65,8 +65,8 @@ export function CtaCallback() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-9 w-9 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPin /></span>
-              <div>
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPin /></span>
+              <div className="min-w-0">
                 <dt className="text-xs uppercase tracking-[0.16em] text-muted">Headquarters</dt>
                 <dd className="text-navy-700 font-medium">{siteSettings.address}</dd>
               </div>

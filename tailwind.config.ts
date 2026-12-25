@@ -29,9 +29,22 @@ const brand = {
   800: "#7D250E"  // deepest — announcement strip bg, gradient hover start
 };
 
+/* Every Tailwind screen (sm to 2xl) is its usual pixel width AND the same
+   width in em; container.screens below and the plain @media blocks in
+   globals.css stay in px. A media-query em follows the reader's default text
+   size, not the page's, so at the usual 16px the two conditions are the same
+   line and nothing changes.
+   For a reader who has doubled their text they part: `lg` then needs a window
+   twice as wide, exactly as page zoom would have it. Before, that reader got
+   the full desktop layout at double size: a header row running off the
+   screen, two-column rows with one word per line. The pixel half stays so a
+   smaller text size never brings a wide layout in early. */
+const bp = (px: number) => ({ raw: `(min-width: ${px}px) and (min-width: ${px / 16}em)` });
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./content/**/*.{ts,tsx}"],
   theme: {
+    screens: { sm: bp(640), md: bp(768), lg: bp(1024), xl: bp(1280), "2xl": bp(1536) },
     container: {
       center: true,
       padding: { DEFAULT: "1.25rem", md: "2rem", lg: "3rem" },

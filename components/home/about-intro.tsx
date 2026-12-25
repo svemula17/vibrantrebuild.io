@@ -18,10 +18,14 @@ export function AboutIntro() {
               Founder-led for 26 years, senior practitioners modernizing ERP, cloud,
               data, and security for companies that can&apos;t afford downtime.
             </p>
-            <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6">
+            {/* Two columns, as grid-cols-2 gave, for as long as each is at
+                least 6.5rem wide; narrower than that (a phone with enlarged
+                text) the facts stack, so a figure such as "Global" is never
+                wider than its cell. The figures themselves do not break. */}
+            <dl className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(max(6.5rem,calc(50%-0.8rem)),1fr))] gap-x-6 gap-y-5 border-t border-line pt-6">
               {aboutFacts.map((f) => (
                 <div key={f.label} className="pl-4 border-l-2 border-brand-600">
-                  <dt className="text-2xl font-semibold tracking-tight text-navy-700">{f.value}</dt>
+                  <dt className="text-2xl font-semibold tracking-tight text-navy-700 [overflow-wrap:normal]">{f.value}</dt>
                   <dd className="mt-1 text-xs text-muted leading-snug">{f.label}</dd>
                 </div>
               ))}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/reveal";
+import { useMotionOff } from "@/components/motion-toggle";
 
 /* The four tiles read as one pipeline rather than four equal features, so they
    light in sequence while the band is on screen. */
@@ -35,11 +36,18 @@ const features = [
 export function AiShieldBand() {
   const ref = useRef<HTMLElement>(null);
   const [live, setLive] = useState(-1);
+  const motionOff = useMotionOff();
 
-  /* Only runs while the band is visible — an off-screen interval is just heat. */
+  /* Only runs while the band is visible — an off-screen interval is just heat.
+     The site's "Pause animations" switch stops it the same way the system
+     setting does, and puts the tiles back to their unlit resting state. */
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (motionOff) {
+      setLive(-1);
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let timer: ReturnType<typeof setInterval> | null = null;
@@ -58,7 +66,7 @@ export function AiShieldBand() {
       if (timer !== null) clearInterval(timer);
       io.disconnect();
     };
-  }, []);
+  }, [motionOff]);
 
   return (
     <section ref={ref} className="relative overflow-hidden text-white bg-brand-gradient">
@@ -83,21 +91,21 @@ export function AiShieldBand() {
           {/* Left, copy */}
           <div>
             <Reveal>
-              <p className="text-eyebrow uppercase text-white/90 inline-flex items-center gap-2.5">
+              <p className="text-eyebrow uppercase text-white inline-flex items-center gap-2.5">
                 Featured platform
                 <span className="ais-live" aria-hidden />
               </p>
               <h2 className="mt-3 text-white">
                 AI Shield™, security that thinks faster than attackers.
               </h2>
-              <p className="mt-5 text-white/90 leading-relaxed">
+              <p className="mt-5 text-white leading-relaxed">
                 Our proprietary detection-and-response capability uses machine learning and
                 behavioral analytics to spot what rule-based tools miss, and neutralize it in
                 minutes, not hours.
               </p>
             </Reveal>
 
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white/90">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white">
               <span>Threats contained in minutes</span>
               <span className="hidden sm:inline text-white/60" aria-hidden="true">·</span>
               <span>Fewer false positives</span>
@@ -124,7 +132,7 @@ export function AiShieldBand() {
               <Reveal
                 key={f.title}
                 delay={i * 0.06}
-                className={`group card-dark p-6 hover:bg-white/15 hover:border-white/40 transition-all${
+                className={`group card-dark p-6 hover:border-white/40 transition-all${
                   live === i ? " is-live" : ""
                 }`}
               >
@@ -134,7 +142,7 @@ export function AiShieldBand() {
                   </svg>
                 </span>
                 <h3 className="mt-4 text-sm font-semibold text-white leading-snug">{f.title}</h3>
-                <p className="mt-2 text-sm text-white/90 leading-relaxed">{f.body}</p>
+                <p className="mt-2 text-sm text-white leading-relaxed">{f.body}</p>
                 <span className="ais-stage" aria-hidden>{STAGES[i]}</span>
               </Reveal>
             ))}

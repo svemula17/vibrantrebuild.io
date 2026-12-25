@@ -14,14 +14,16 @@ export function StatsBand() {
         style={{
           background:
             /* Bottom-right wash strengthened: at 0.25 the light stop still left
-               white/85 at ~4.3:1, just under the 4.5 AA floor. */
-            "radial-gradient(circle at 15% 40%, rgba(255,255,255,0.08) 0%, transparent 45%), radial-gradient(ellipse at 95% 90%, rgba(90,25,4,0.42) 0%, transparent 60%)"
+               white/85 at ~4.3:1, just under the 4.5 AA floor. A pale glow on
+               the left used to sit behind the first figure; it took the label
+               and the chip under it below 4.5:1 and is gone. */
+            "radial-gradient(ellipse at 95% 90%, rgba(90,25,4,0.42) 0%, transparent 60%)"
         }}
       />
 
       <div className="container relative py-20 md:py-28">
         <Reveal className="max-w-3xl">
-          <p className="text-eyebrow uppercase text-white/90">By the numbers</p>
+          <p className="text-eyebrow uppercase text-white">By the numbers</p>
           {/* Says what the numbers below add up to. The company tagline still
               carries the brand line in the footer and page metadata. */}
           <h2 className="mt-3 text-white">
@@ -42,8 +44,8 @@ export function StatsBand() {
                   <div className="text-6xl md:text-7xl font-bold tracking-tight text-white">
                     <AnimatedCounter value={s.value} suffix={s.suffix} />
                   </div>
-                  <p className="mt-2 text-sm text-white/90">{s.label}</p>
-                  <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
+                  <p className="mt-2 text-sm text-white">{s.label}</p>
+                  <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/40 bg-[rgba(60,10,0,0.3)] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
                     Est. 2000 · Celebrating 26+ Years
                   </span>
                 </>
@@ -52,7 +54,7 @@ export function StatsBand() {
                   <div className="text-5xl font-semibold tracking-tight text-white">
                     <AnimatedCounter value={s.value} suffix={s.suffix} />
                   </div>
-                  <p className="mt-2 text-sm text-white/90">{s.label}</p>
+                  <p className="mt-2 text-sm text-white">{s.label}</p>
                 </>
               )}
             </Reveal>

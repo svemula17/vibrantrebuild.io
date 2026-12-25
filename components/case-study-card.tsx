@@ -53,7 +53,9 @@ export function CaseStudyCard({
       <span className="chip-accent">{cs.sector}</span>
 
       {/* Metric */}
-      <div className="mt-6 flex items-baseline gap-2">
+      {/* Both rows wrap: with enlarged text on a phone the label beside the
+          figure, and "Learn more" below, ran past the card's clipped edge. */}
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-2">
         <span className="cs-metric text-4xl font-bold text-navy-700 transition-colors duration-300">{cs.metric}</span>
         <span className="text-sm text-muted">{cs.metricLabel}</span>
       </div>
@@ -81,7 +83,7 @@ export function CaseStudyCard({
         </>
       )}
 
-      <div className="mt-5 pt-5 border-t border-line flex items-center justify-between">
+      <div className="mt-5 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
           {cs.service}
         </span>

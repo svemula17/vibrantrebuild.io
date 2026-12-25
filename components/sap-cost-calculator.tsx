@@ -94,13 +94,13 @@ export function SapCostCalculator() {
         </div>
 
         {/* Modules */}
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold text-navy-700">Modules in scope</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {MODULES.map((m) => (
               <label
                 key={m.id}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm [overflow-wrap:anywhere] transition-all ${
                   modules.includes(m.id)
                     ? "border-sky/50 bg-sky/5 text-navy-700 font-medium"
                     : "border-line text-ink/70 hover:border-navy-200"
@@ -138,13 +138,13 @@ export function SapCostCalculator() {
         </div>
 
         {/* Approach */}
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="text-sm font-semibold text-navy-700">Migration approach</legend>
           <div className="mt-3 space-y-2">
             {APPROACHES.map((a) => (
               <label
                 key={a.id}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm [overflow-wrap:anywhere] transition-all ${
                   approach === a.id
                     ? "border-sky/50 bg-sky/5 text-navy-700 font-medium"
                     : "border-line text-ink/70 hover:border-navy-200"
@@ -181,7 +181,10 @@ export function SapCostCalculator() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/90">
             Indicative range
           </p>
-          <p className="mt-3 text-4xl font-bold tracking-tight text-white" aria-live="polite">
+          {/* 36px as before from 327px wide up at the usual text size. The
+              clamp only bites with enlarged text on a phone, where the full
+              size split each amount in two ("$200" over "K"). */}
+          <p className="mt-3 text-[clamp(1.5rem,11vw,2.25rem)] leading-[1.111] font-bold tracking-tight text-white [overflow-wrap:normal]" aria-live="polite">
             {fmt(low)} <span className="text-white/80">–</span> {fmt(high)}
           </p>
           <p className="mt-3 text-sm text-white/90">

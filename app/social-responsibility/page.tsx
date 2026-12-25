@@ -126,8 +126,16 @@ export default function SocialResponsibilityPage() {
           </div>
           <div className="card p-8 text-center">
             <h3 className="text-lg font-semibold text-navy-700">Reach our community team</h3>
-            <a href={`mailto:${siteSettings.emailCommunity}`} className="btn-primary mt-5">
-              {siteSettings.emailCommunity}
+            {/* An address is one unbreakable word. With enlarged text it was
+                wider than the card and took the page with it; now it may
+                break, after the @ where it can. The button may reach 1rem
+                into the card's padding on each side, which keeps the address
+                on one line on a 320px phone at the usual text size. */}
+            <a href={`mailto:${siteSettings.emailCommunity}`} className="btn-primary mt-5 -mx-4 max-w-[calc(100%+2rem)] [overflow-wrap:anywhere]">
+              <span>
+                {siteSettings.emailCommunity.split("@")[0]}@<wbr />
+                {siteSettings.emailCommunity.split("@")[1]}
+              </span>
             </a>
           </div>
         </div>

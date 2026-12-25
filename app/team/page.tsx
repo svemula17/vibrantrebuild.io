@@ -212,7 +212,7 @@ export default function TeamPage() {
               <div key={leader.id} className="card p-7">
                 <div className="flex items-center gap-4">
                   <Avatar leader={leader} />
-                  <div>
+                  <div className="min-w-0">
                     {leader.name && (
                       <h3 className="text-lg text-navy-700">{leader.name}</h3>
                     )}

@@ -70,10 +70,12 @@ export default function AboutPage() {
             </div>
             <hr className="my-5 border-line" />
             <p className="eyebrow">By the numbers</p>
-            <div className="mt-4 grid grid-cols-2 gap-5">
+            {/* Two columns while each is at least 5.5rem wide, one below
+                that (enlarged text), so the figures stay whole. */}
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(max(5.5rem,calc(50%-0.7rem)),1fr))] gap-5">
               {aboutFacts.map((f) => (
                 <div key={f.label}>
-                  <div className="text-2xl font-semibold tracking-tight text-navy-700">{f.value}</div>
+                  <div className="text-2xl font-semibold tracking-tight text-navy-700 [overflow-wrap:normal]">{f.value}</div>
                   <p className="mt-1 text-xs text-muted">{f.label}</p>
                 </div>
               ))}

@@ -24,6 +24,7 @@ export function AnimatedCounter({ value, suffix = "", duration = 1600 }: Props) 
     hasAnimated.current = true;
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.motion === "off" ||
       document.visibilityState === "hidden"
     ) {
       setDisplay(value);
@@ -43,7 +44,9 @@ export function AnimatedCounter({ value, suffix = "", duration = 1600 }: Props) 
   }, [inView, value, duration]);
 
   return (
-    <span ref={ref} className="tabular-nums">
+    /* A figure never breaks in the middle: with enlarged text the page-wide
+       overflow-wrap turned "200+" into "200" over "+". */
+    <span ref={ref} className="tabular-nums [overflow-wrap:normal]">
       {display}
       {suffix}
     </span>

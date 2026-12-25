@@ -128,7 +128,10 @@ export default function CareersPage() {
           <div className="card p-8 text-center">
             <h3 className="text-lg font-semibold text-navy-700">Email us your resume</h3>
             <p className="mt-2 text-sm text-muted">A senior recruiter will reach out within one business day.</p>
-            <a href={`mailto:${siteSettings.emailCareers}`} className="btn-ghost mt-5">
+            {/* As on the partners page: with enlarged text the label may
+                use part of the card's padding and wrap, so the button stays
+                inside its card. */}
+            <a href={`mailto:${siteSettings.emailCareers}`} className="btn-ghost mt-5 -mx-4 max-w-[calc(100%+2rem)] [overflow-wrap:anywhere]">
               Email your resume
             </a>
             <p className="mt-2 text-xs text-muted break-all">{siteSettings.emailCareers}</p>

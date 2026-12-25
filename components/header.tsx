@@ -167,9 +167,18 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aboutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaScrollRef = useRef<HTMLDivElement>(null);
+  /* When hover or focus last opened each menu. A tap on a chevron, and a
+     click with a mouse already resting on it, first opens the menu through
+     the item's mouseenter and then delivers the click, which toggled it shut
+     again: the first tap on a tablet appeared to do nothing. */
+  const megaOpenedAt = useRef(0);
+  const aboutOpenedAt = useRef(0);
+  const JUST_OPENED_MS = 400;
 
   const openMega = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (!servicesOpen) megaOpenedAt.current = Date.now();
     setServicesOpen(true);
   };
   const scheduleMegaClose = () => {
@@ -182,17 +191,20 @@ export function Header() {
      keyboard-operable. */
   const toggleMega = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    const justOpened = Date.now() - megaOpenedAt.current < JUST_OPENED_MS;
     setAboutOpen(false);
-    setServicesOpen((v) => !v);
+    setServicesOpen((v) => (v && justOpened ? true : !v));
   };
   const toggleAbout = () => {
     if (aboutTimer.current) clearTimeout(aboutTimer.current);
+    const justOpened = Date.now() - aboutOpenedAt.current < JUST_OPENED_MS;
     setServicesOpen(false);
-    setAboutOpen((v) => !v);
+    setAboutOpen((v) => (v && justOpened ? true : !v));
   };
 
   const openAbout = () => {
     if (aboutTimer.current) clearTimeout(aboutTimer.current);
+    if (!aboutOpen) aboutOpenedAt.current = Date.now();
     setAboutOpen(true);
   };
   const scheduleAboutClose = () => {
@@ -235,6 +247,27 @@ export function Header() {
       document.removeEventListener("mousedown", onDown);
     };
   }, [servicesOpen, aboutOpen]);
+
+  /* The Services scroller, each time it opens. Back to the top: it kept the
+     position it was left at, so it could reopen with its headings under the
+     header. And while the window is too short for it, wheel and arrow keys
+     stay inside it instead of carrying on into the page hidden behind. Only
+     then: where nothing is cut, the wheel over the panel still moves the
+     page, which `overscroll-behavior: contain` set in CSS would stop. */
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const el = megaScrollRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    const fit = () => {
+      el.style.overscrollBehavior = el.scrollHeight > el.clientHeight + 1 ? "contain" : "";
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [servicesOpen]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -297,10 +330,13 @@ export function Header() {
       {pathname === "/" && (
         <div
           className={`w-full bg-brand-800 text-white text-xs transition-all duration-300 overflow-hidden ${
-            scrolled ? "max-h-0 py-0 opacity-0" : "max-h-10 py-2 opacity-100"
+            scrolled ? "max-h-0 py-0 opacity-0" : "max-h-16 py-2 opacity-100"
           }`}
         >
-          <div className="container flex items-center justify-center gap-4 flex-wrap">
+          {/* max-h-16 above, not max-h-10: on a phone with enlarged text the
+              address wraps to a second line, which the lower cap cut off
+              whole while leaving its link in the tab order. */}
+          <div className="container flex items-center justify-center gap-x-4 gap-y-0 flex-wrap">
             <span className="hidden sm:inline text-white/90">Princeton, NJ · Hyderabad, IN</span>
             <span className="hidden sm:inline text-white/50" aria-hidden="true">|</span>
             <a href={`tel:${siteSettings.phonePrimary}`} className="font-semibold hover:underline underline-offset-2">
@@ -313,8 +349,12 @@ export function Header() {
           </div>
         </div>
       )}
-      <div className="container flex h-[72px] md:h-20 lg:h-[92px] items-center justify-between gap-6">
-        <Link href="/" aria-label={`${siteSettings.brandName} home`}>
+      {/* Heights in rem (72px / 80px / 92px at the usual text size), because
+          what the row holds is sized in rem: with enlarged text a 72px row
+          held a 96px logo, which hung out over the page below. --hdr-h in
+          globals.css carries the same three values. */}
+      <div className="container flex h-[4.5rem] md:h-20 lg:h-[5.75rem] items-center justify-between gap-6">
+        <Link href="/" aria-label={`${siteSettings.brandName} home`} className="shrink-0">
           <Image
             src={logoSrc}
             alt="Vibrant Inc"
@@ -327,7 +367,11 @@ export function Header() {
 
         {/* Desktop nav. Resources is pulled out of the list and rendered as the
             right-side utility button instead */}
-        <nav className="hidden lg:flex items-center gap-0.5" aria-label="Primary">
+        {/* The nav and the Services item fill the row's height, so the pointer
+            passes from the item straight into the panel below it. Centred in
+            the row there were 28px of header between the two, and a slow
+            hand lost the menu on the way down. */}
+        <nav className="hidden lg:flex items-center self-stretch gap-0.5" aria-label="Primary">
           {navigationItems.filter((item) => item.href !== "/resources").map((item) => {
             const active = item.href === "/" ? pathname === "/" : item.href === activeHref;
             const isServices = item.href === "/services";
@@ -340,7 +384,7 @@ export function Header() {
             return (
               <span
                 key={item.href}
-                className={`inline-flex items-center${isAbout ? " relative" : ""}`}
+                className={`inline-flex items-center${isAbout ? " relative" : ""}${isServices ? " self-stretch" : ""}`}
                 onMouseEnter={openFn}
                 onMouseLeave={closeFn}
                 /* Company's list sits inside this item, so it can close as
@@ -406,13 +450,16 @@ export function Header() {
                       aboutOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1 pointer-events-none"
                     }`}
                   >
-                    <div className="overflow-hidden rounded-xl border border-black/10 shadow-cardHover divide-y divide-white/15 bg-brand-gradient">
+                    {/* Scrolls inside a short window instead of ending below
+                        the fold; 2.5rem covers the home page strip and the
+                        gap above the list. */}
+                    <div className="max-h-[calc(100dvh-var(--hdr-h)-2.5rem)] overflow-y-auto scroll-py-1 rounded-xl border border-black/10 shadow-cardHover divide-y divide-white/15 bg-brand-gradient">
                       {ABOUT_MENU.map(([label, href]) => (
                         <Link
                           key={href}
                           href={href}
                           onClick={() => setAboutOpen(false)}
-                          className="block px-4 py-2.5 text-sm text-white/90 hover:bg-black/15 hover:text-white transition-colors"
+                          className="block px-4 py-2.5 text-sm text-white hover:bg-black/15 transition-colors"
                         >
                           {label}
                         </Link>
@@ -448,19 +495,22 @@ export function Header() {
           aria-label="Toggle navigation menu"
         >
           <span className="sr-only">Menu</span>
+          {/* The bars are drawn with a background, which forced colours
+              (Windows High Contrast) repaint as the page ground: say which
+              system colour they take there, so the icon stays visible. */}
           <div className="relative h-4 w-5">
             <span
-              className={`absolute left-0 top-0 h-0.5 w-full bg-current transition-transform ${
+              className={`absolute left-0 top-0 h-0.5 w-full bg-current forced-color-adjust-none forced-colors:bg-[ButtonText] transition-transform ${
                 open ? "translate-y-1.5 rotate-45" : ""
               }`}
             />
             <span
-              className={`absolute left-0 top-1.5 h-0.5 w-full bg-current transition-opacity ${
+              className={`absolute left-0 top-1.5 h-0.5 w-full bg-current forced-color-adjust-none forced-colors:bg-[ButtonText] transition-opacity ${
                 open ? "opacity-0" : ""
               }`}
             />
             <span
-              className={`absolute left-0 top-3 h-0.5 w-full bg-current transition-transform ${
+              className={`absolute left-0 top-3 h-0.5 w-full bg-current forced-color-adjust-none forced-colors:bg-[ButtonText] transition-transform ${
                 open ? "-translate-y-1.5 -rotate-45" : ""
               }`}
             />
@@ -475,7 +525,14 @@ export function Header() {
         inert={!servicesOpen}
         aria-hidden={!servicesOpen}
         aria-label="Services menu"
-        className={`hidden lg:block absolute inset-x-0 top-full overflow-hidden bg-brand-gradient text-white border-b border-black/10 shadow-cardHover transition-all duration-200 ease-brand ${
+        /* max-h: the panel is never taller than the window below the header.
+           100% here is the header's own height (the panel is positioned
+           against it), so the home page's announcement strip is counted
+           while it shows. In a short window the links scroll inside the
+           panel; before, the last ones sat below the fold and tabbing to
+           them scrolled the page behind the menu. The ground and the wash
+           stay on this outer box so they do not scroll with the links. */
+        className={`hidden lg:flex flex-col absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-hidden bg-brand-gradient text-white border-b border-black/10 shadow-cardHover transition-all duration-200 ease-brand ${
           servicesOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1 pointer-events-none"
         }`}
       >
@@ -490,6 +547,12 @@ export function Header() {
               "linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), linear-gradient(to right, transparent 45%, rgba(90,25,4,0.38) 100%)"
           }}
         />
+        {/* The scroller. It shrinks to the height the outer box allows
+            (min-h-0) and is `relative` so it paints above the wash. At normal
+            window heights it has nothing to scroll and changes nothing.
+            scroll-py-2 leaves room for the focus ring of a link that is
+            tabbed into view at either edge. */}
+        <div ref={megaScrollRef} className="relative min-h-0 overflow-y-auto scroll-py-2">
         {/* 1.15fr 1fr .9fr 1fr 1.15fr: Security and Explore carry the most
             rows, ERP the fewest, so equal columns left ERP mostly empty. */}
         <div
@@ -586,6 +649,7 @@ export function Header() {
             );
           })}
         </div>
+        </div>
       </div>
 
       {/* Mobile menu. CSS grid-rows transition; kept mounted, inert when closed */}
@@ -599,7 +663,17 @@ export function Header() {
         }`}
       >
         <div className="overflow-hidden">
-          <nav className="container flex flex-col py-4 max-h-[calc(100dvh-4rem)] overflow-y-auto" aria-label="Mobile">
+          {/* The list scrolls inside whatever the window leaves under the
+              header: --hdr-h is the header row (globals.css), and on the home
+              page the announcement strip (at most 4rem) is taken off while
+              it shows; the 1px is this panel's own top border. The old fixed
+              4rem was less than every header height, so in a short window the
+              last link ended below the fold with the page behind locked. */}
+          <nav
+            className="container flex flex-col py-4 max-h-[calc(100dvh-var(--hdr-h)-1px)] overflow-y-auto scroll-py-2"
+            style={pathname === "/" && !scrolled ? { maxHeight: "calc(100dvh - var(--hdr-h) - 4rem - 1px)" } : undefined}
+            aria-label="Mobile"
+          >
             {MOBILE_NAV.map((item) => (
               <Link
                 key={item.href}

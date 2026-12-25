@@ -7,6 +7,7 @@ import { OrganizationSchema } from "@/components/structured-data";
 import { Providers } from "@/components/providers";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { siteSettings } from "@/content/site-content";
+import { MOTION_BOOT_SCRIPT } from "@/lib/motion";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -48,8 +49,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    /* suppressHydrationWarning: the inline script below may add data-motion
+       to this element before React hydrates it. */
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
         <OrganizationSchema />
         <a
           href="#main"

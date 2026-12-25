@@ -8,7 +8,7 @@ export function ImpactStrip() {
       <div className="container">
         <Reveal className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col md:flex-row md:items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-lg md:text-xl font-semibold text-navy-700 whitespace-nowrap">
+            <h2 className="text-lg md:text-xl font-semibold text-navy-700 md:whitespace-nowrap">
               Good business. Better world.
             </h2>
             {/* The MBE certification now leads the credential row up top */}

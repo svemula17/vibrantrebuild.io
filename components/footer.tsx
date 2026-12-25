@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { contactDetails, navigationItems, serviceCards, siteSettings, withBasePath } from "@/content/site-content";
 import { SocialLinks } from "@/components/social-links";
+import { MotionToggle } from "@/components/motion-toggle";
 import logoSrc  from "@/vibrant-logo-header.png";
 import amphenol   from "@/clients/amphenol.svg";
 import teksystems from "@/clients/teksystems.svg";
@@ -60,8 +61,10 @@ export function Footer() {
           background:
             /* The 135deg brand gradient ends lightest at bottom-right (#E05A1F),
                where white text measures 3.7:1. The bottom-right wash pulls that
-               corner back over 4.5:1 without shifting the brand hue. */
-            "radial-gradient(circle at 85% 15%, rgba(255,255,255,0.08) 0%, transparent 45%), radial-gradient(circle at 5% 95%, rgba(60,10,0,0.28) 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(90,25,4,0.42) 0%, transparent 62%)"
+               corner back over 4.5:1 without shifting the brand hue. There was
+               a pale glow at top right as well; it lightened the ground under
+               the contact column until even pure white fell short there. */
+            "radial-gradient(circle at 5% 95%, rgba(60,10,0,0.28) 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(90,25,4,0.42) 0%, transparent 62%)"
         }}
       />
 
@@ -86,13 +89,13 @@ export function Footer() {
               className="h-16 w-auto object-contain"
             />
           </span>
-          <p className="mt-4 text-sm leading-relaxed text-white/85">
+          <p className="mt-4 text-sm leading-relaxed text-white">
             {siteSettings.tagline} Established in 2000,
             Vibrant delivers cloud, data, ERP, and managed IT solutions across North America.
           </p>
 
           {/* Address */}
-          <p className="mt-4 text-xs text-white/85 flex items-start gap-1.5">
+          <p className="mt-4 text-xs text-white flex items-start gap-1.5">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 mt-0.5 shrink-0 text-white/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
             </svg>
@@ -106,12 +109,21 @@ export function Footer() {
           <div className="mt-6">
             <SocialLinks variant="on-brand" />
           </div>
+
+          {/* Stops every looping animation on the site. It lives in the footer
+              because that is the one place every page has; the heaviest bands
+              carry the same switch in their own corner. Not in the copyright
+              bar: that row is already full and one more item squeezed its
+              text onto two lines. Renders nothing until script has run. */}
+          <div className="mt-5 empty:hidden">
+            <MotionToggle variant="footer" />
+          </div>
         </div>
 
         {/* Sitemap */}
         <div>
           <h4
-            className="text-eyebrow uppercase text-white/85"
+            className="text-eyebrow uppercase text-white"
           >
             Sitemap
           </h4>
@@ -121,7 +133,7 @@ export function Footer() {
               <li key={n.href}>
                 <Link
                   href={n.href}
-                  className="text-white/85 hover:text-white transition-colors flex items-center gap-1.5 group py-1.5"
+                  className="text-white transition-colors flex items-center gap-1.5 group py-1.5"
                 >
                   <span
                     className="h-1 w-1 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
@@ -136,7 +148,7 @@ export function Footer() {
         {/* Services */}
         <div>
           <h4
-            className="text-eyebrow uppercase text-white/85"
+            className="text-eyebrow uppercase text-white"
           >
             Services
           </h4>
@@ -146,7 +158,7 @@ export function Footer() {
               <li key={s.slug}>
                 <Link
                   href={`/services/${s.slug}`}
-                  className="text-white/85 hover:text-white transition-colors flex items-center gap-1.5 group py-1.5"
+                  className="text-white transition-colors flex items-center gap-1.5 group py-1.5"
                 >
                   <span
                     className="h-1 w-1 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
@@ -158,7 +170,7 @@ export function Footer() {
             <li className="pt-2">
               <Link
                 href="/services"
-                className="inline-flex items-center gap-1 text-white hover:text-white/80 text-xs font-semibold underline underline-offset-4 decoration-white/40 transition-colors"
+                className="inline-flex items-center gap-1 text-white text-xs font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
               >
                 View all services →
               </Link>
@@ -169,7 +181,7 @@ export function Footer() {
         {/* Contact */}
         <div>
           <h4
-            className="text-eyebrow uppercase text-white/85"
+            className="text-eyebrow uppercase text-white"
           >
             Contact Us
           </h4>
@@ -177,7 +189,7 @@ export function Footer() {
           <ul className="space-y-4 text-sm">
             {contactDetails.map((c) => (
               <li key={c.label} className="flex flex-col gap-0.5">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-white/80">{c.label}</span>
+                <span className="text-[11px] uppercase tracking-[0.14em] text-white">{c.label}</span>
                 <span className="text-white">{c.value}</span>
               </li>
             ))}
@@ -222,13 +234,13 @@ export function Footer() {
       <div className="relative border-t border-white/15">
         <div className="container py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <p className="text-white/85">© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
+            <p className="text-white">© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
             <span className="flex items-center gap-3">
-              <Link href="/privacy" className="text-white/85 underline underline-offset-4 decoration-white/35 hover:text-white hover:decoration-white transition-colors">
+              <Link href="/privacy" className="text-white underline underline-offset-4 decoration-white/35 hover:decoration-white transition-colors">
                 Privacy Policy
               </Link>
               <span className="text-white/40" aria-hidden="true">·</span>
-              <Link href="/disclaimer" className="text-white/85 underline underline-offset-4 decoration-white/35 hover:text-white hover:decoration-white transition-colors">
+              <Link href="/disclaimer" className="text-white underline underline-offset-4 decoration-white/35 hover:decoration-white transition-colors">
                 Disclaimer
               </Link>
             </span>
@@ -243,7 +255,7 @@ export function Footer() {
               Download Brochure
             </a>
           </div>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-white/85">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-white">
             <span>E-Verify Partner</span>
             <span className="text-white/55" aria-hidden="true">·</span>
             <span>NMSDC Certified MBE</span>

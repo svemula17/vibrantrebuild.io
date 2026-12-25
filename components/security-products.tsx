@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { MotionToggle } from "@/components/motion-toggle";
 /* Three product cards: illustration, then heading, then two lines.
    The illustrations are inline SVG rather than screenshots, because there are no
    product screenshots to use and a placeholder image would be worse than a
@@ -311,6 +312,10 @@ function ProductSection({
           </div>
         </div>
       </div>
+      {/* Last in the band, to match where it is drawn (bottom corner): placed
+          first, Tab went to the corner and then jumped back up to the band's
+          first link. */}
+      <MotionToggle variant="band" />
     </section>
   );
 }
@@ -374,6 +379,10 @@ export function SecurityProducts() {
           ))}
         </div>
       </div>
+      {/* Last in the band, to match where it is drawn (bottom corner): placed
+          first, Tab went to the corner and then jumped back up to the band's
+          first link. */}
+      <MotionToggle variant="band" />
     </section>
   );
 }

@@ -13,8 +13,9 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* CSS-level reduced-motion guard; framer-motion is covered separately
-     by <MotionConfig reducedMotion="user"> in components/providers.tsx */
+  /* CSS-level reduced-motion guard; framer-motion is covered separately by
+     <MotionConfig> in components/providers.tsx ("user", or "always" while
+     the site's own "Pause animations" switch is off) */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
@@ -28,7 +29,22 @@
     @apply bg-white text-neutral-900 font-sans text-body;
     font-feature-settings: "ss01", "cv11";
     font-optical-sizing: auto; /* Inter Display cut at heading sizes */
+    /* A word wider than its column breaks instead of pushing the page
+       sideways. Only ever applies when the word would otherwise overflow. It
+       is for readers who have enlarged their browser's text, where one long
+       word in a narrow card used to widen the whole page; at the default
+       size it has nothing to do from 340px wide up. Short display tokens
+       that must stay whole (figures, product names) opt out where they are
+       set, with overflow-wrap: normal. */
+    overflow-wrap: break-word;
   }
+
+  /* A grid with no column count gets one column that may shrink to its
+     container. The default is an `auto` track, which grows to fit its longest
+     unbreakable content and takes the page with it: with enlarged text that
+     was every stacked `grid lg:grid-cols-2` on a phone. Any grid-cols-* class
+     or inline template still wins, this being the base layer. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
 
   /* Two-tier hierarchy: headings near-black, running copy secondary */
   h1 { @apply text-h1 text-neutral-900; }
@@ -243,6 +259,10 @@
 .vh-4 { animation-delay: 0.86s; }
 @keyframes vh-in { to { opacity: 1; transform: none; } }
 .vh-word { display: inline-block; overflow: hidden; vertical-align: bottom; }
+/* An inline-block word is its own box, so the page-wide overflow-wrap never
+   reached it: on a phone with large text "Transforming" ran off the right
+   edge, cut by the section. Capped to the line, it can break. */
+.vh-word, .vh-word > span { max-width: 100%; }
 .vh-word > span { display: inline-block; transform: translateY(110%); animation: vh-rise 0.82s var(--ease-brand) forwards; }
 @keyframes vh-rise { to { transform: none; } }
 .vh-ticks > li { opacity: 0; animation: vh-in 0.5s var(--ease-brand) forwards; }
@@ -349,7 +369,9 @@
 }
 @keyframes fw-shimmer { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 .fw-railnum { flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #C8401A; }
-.fw-railbody { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+/* 5rem of basis, not 0: with enlarged text on a phone the copy was squeezed
+   into a sliver beside the number; now it wraps under it instead. */
+.fw-railbody { display: flex; min-width: 0; flex: 1 1 5rem; flex-direction: column; gap: 4px; }
 .fw-railtitle {
   display: inline-flex; align-items: center; gap: 9px;
   font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: #1A1512;
@@ -484,13 +506,17 @@
   70%  { box-shadow: 0 0 0 8px rgba(124, 224, 160, 0); }
   100% { box-shadow: 0 0 0 0 rgba(124, 224, 160, 0); }
 }
-.ais-cards .card-dark { position: relative; overflow: hidden; }
+/* The tiles are a smoked panel, not a frosted one. A white fill lightened the
+   ground under 14px copy to 3.7:1, and the lit tile's label fell to 1.7:1;
+   a dark fill of the band's own hue puts every line over 6.5:1. */
+.ais-cards .card-dark { position: relative; overflow: hidden; background: rgba(60, 10, 0, 0.3); }
+.ais-cards .card-dark:hover { background: rgba(60, 10, 0, 0.42); }
 .ais-cards .card-dark::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
   background: linear-gradient(90deg, #F5A623, #FFFFFF);
   transform: scaleX(0); transform-origin: left center; opacity: 0;
 }
-.ais-cards .card-dark.is-live { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); }
+.ais-cards .card-dark.is-live { background: rgba(60, 10, 0, 0.42); border-color: rgba(255, 255, 255, 0.6); }
 .ais-cards .card-dark.is-live::after { opacity: 1; animation: ais-bar 2.2s linear forwards; }
 @keyframes ais-bar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 .ais-cards .card-dark > span:first-child { transition: background 0.35s, color 0.35s; }
@@ -500,7 +526,7 @@
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55); opacity: 0; transition: opacity 0.3s;
 }
-.ais-cards .card-dark.is-live .ais-stage { opacity: 1; color: #F5A623; }
+.ais-cards .card-dark.is-live .ais-stage { opacity: 1; color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .ais-scan::before, .ais-live { animation: none; }
   .ais-cards .card-dark.is-live::after { animation: none; transform: scaleX(1); }
@@ -886,8 +912,11 @@
 .cy-stepn {flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center;
       border: 1px solid rgba(200, 64, 26, 0.3); color: #A33315; background: rgba(200, 64, 26, 0.06);
       border-radius: 999px; font-size: 11px; font-weight: 700;}
-.cy-spine {display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;}
-@media (max-width: 720px) { .cy-spine {grid-template-columns: repeat(2, 1fr);} }
+/* minmax(0, 1fr), here and on .pb-head below: a bare 1fr track will not go
+   narrower than its longest word, which with enlarged text on a small phone
+   pushed the page a few pixels wide. */
+.cy-spine {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;}
+@media (max-width: 720px) { .cy-spine {grid-template-columns: repeat(2, minmax(0, 1fr));} }
 .cy-stage {appearance: none; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
       padding: 16px 16px 18px; background: #fff; border: 1px solid #E7E3DE; border-top: 3px solid #E7E3DE;
       border-radius: 14px; transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;}
@@ -898,7 +927,9 @@
 .cy-stagelabel {font-size: 1rem; font-weight: 600; color: #1B2A41;}
 .cy-stagesub {font-size: 0.75rem; line-height: 1.4; color: #57534E;}
 .cy-detail {display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 24px;}
-@media (max-width: 900px) { .cy-detail {grid-template-columns: minmax(0, 1fr);} }
+/* Stacked by em as well as px: the side column is 20rem, so with enlarged
+   text it took the whole row and left the main panel one letter wide. */
+@media (max-width: 900px), (max-width: 56.25em) { .cy-detail {grid-template-columns: minmax(0, 1fr);} }
 .cy-detailmain {background: #fff; border: 1px solid #E7E3DE; border-radius: 18px; padding: 28px;}
 .cy-detailside {background: #fff; border: 1px solid rgba(200, 64, 26, 0.25); border-radius: 18px; padding: 28px;
       align-self: start;}
@@ -1004,14 +1035,18 @@
    The homepage runs light the whole way down; the products band is the one
    place Vibrant is the vendor rather than the integrator, so it inverts to
    mark the shift. Contrast measured against navy-700 (#1A1512): body copy
-   13.4:1, product names 8.8:1, eyebrow 4.9:1.
+   13.4:1, product names and eyebrow 8.7:1.
    The diagrams keep a light panel — inverting an SVG whose strokes are tuned
    for paper turns three legible schematics into mud. */
 .is-dark h2,
 .is-dark h3 { color: #fff; }
 .is-dark .text-muted,
 .is-dark p { color: rgba(255, 255, 255, 0.85); }
-.is-dark .eyebrow { color: #E05A1F; }
+/* #F0A17E, not the brand's #E05A1F. That was 4.9:1 on bare navy but the
+   eyebrow rarely sits on bare navy: on the homepage band's wash it measured
+   3.8:1 to 4.6:1 depending on width, and 4.3:1 on a dark card. This is the
+   same light accent the dark bands already use for chips and tags. */
+.is-dark .eyebrow { color: #F0A17E; }
 
 .is-dark .sp-card {
   background: rgba(255, 255, 255, 0.05);
@@ -1028,10 +1063,13 @@
 }
 
 .is-dark .sp-lock { border-top-color: rgba(224, 90, 31, 0.35); }
+/* Paler than the other accents on this ground: the backdrop's moving sweep
+   lightens what is behind this 10px tag, and #F0A17E dipped under 4.5:1
+   while it passed. */
 .is-dark .sp-built {
   background: rgba(224, 90, 31, 0.14);
   border-color: rgba(224, 90, 31, 0.4);
-  color: #F0A17E;
+  color: #F5B79A;
 }
 .is-dark .sp-name,
 .is-dark .sp-card:hover .sp-name { color: #F0A17E; }
@@ -1356,12 +1394,17 @@ main > section:first-of-type + section.cl-band { padding-top: 0; }
    <details>. */
 
 /* Heights of the two sticky layers, defined once. The header's own come from
-   components/header.tsx (h-[72px] md:h-20 lg:h-[92px]); keep the two in step,
-   units included: md:h-20 is 5rem, so it grows with the reader's text size,
-   and at 80px the bar slid under the header when it did. */
-:root { --hdr-h: 72px; --pd-bar-h: 44px; }
-@media (min-width: 768px) { :root { --hdr-h: 5rem; --pd-bar-h: 52px; } }
-@media (min-width: 1024px) { :root { --hdr-h: 92px; } }
+   components/header.tsx (h-[4.5rem] md:h-20 lg:h-[5.75rem], i.e. 72 / 80 /
+   92px at the usual text size); keep the two in step, units included: the
+   header grows with the reader's text size, and a pixel value here let the
+   bar slide under it when it did. --hdr-h is not only for this page: the
+   header's mobile menu sizes itself with it on every one. */
+:root { --hdr-h: 4.5rem; --pd-bar-h: 44px; }
+@media (min-width: 768px) { :root { --pd-bar-h: 52px; } }
+/* The header's md: and lg: are pixel-and-em breakpoints (tailwind.config.ts),
+   so its height steps up later for a reader with enlarged text. These match. */
+@media (min-width: 768px) and (min-width: 48em) { :root { --hdr-h: 5rem; } }
+@media (min-width: 1024px) and (min-width: 64em) { :root { --hdr-h: 5.75rem; } }
 
 /* Anything scrolled to (a fragment link, a focused control) lands below the
    header and the bar instead of under them. The offset sits on the things
@@ -1386,7 +1429,7 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
 @media (min-width: 1024px) {
   .pd-hero-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: end; }
 }
-/* White is set here: .is-dark only recolours h2 and h3. #F0A17E is 8.8:1 on
+/* White is set here: .is-dark only recolours h2 and h3. #F0A17E is 8.7:1 on
    the navy ground. */
 .pd-hero-h1 {
   margin: 12px 0 0; max-width: none; color: #fff;
@@ -1394,10 +1437,6 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
   line-height: 1.06; letter-spacing: -0.03em;
 }
 .pd-hero-h1 span { display: block; color: #F0A17E; }
-/* The eyebrow sits on the wash, which lifts the ground enough to take the
-   site's #E05A1F under 4.5:1 from about 600px wide. #F0A17E is 6.7:1 there.
-   Same specificity as `.is-dark .eyebrow`; this one wins by coming later. */
-.pd-hero .eyebrow { color: #F0A17E; }
 /* Nothing in the hero moves unprompted. The schematics rest fully drawn and
    a door's own lines run only while it is pointed at or focused, so there is
    no looping motion that a visitor cannot stop. */
@@ -1411,7 +1450,9 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
 /* The three doors. Their own class, not .sp-card: .sp-card can be armed to
    opacity 0 by the homepage band's entrance, and a door must never be hidden. */
 .pd-doors { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+/* A size container, so the name can measure the door it sits in (below). */
 .pd-door {
+  container-type: inline-size;
   position: relative; display: grid; gap: 12px 24px; padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
@@ -1429,7 +1470,13 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
   text-transform: uppercase; color: rgba(255, 255, 255, 0.72);
 }
 .pd-door-tag span { color: #F0A17E; }
-.pd-door-name { margin: 6px 0 0; font-size: 1.625rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+/* The name never breaks. Where enlarged text would make the longest one wider
+   than the room beside the arrow (44px), it steps down to fit instead; at the
+   default size the second font-size is never the smaller of the two. */
+.pd-door-name {
+  margin: 6px 0 0; font-size: 1.625rem; font-size: min(1.625rem, calc((100cqw - 44px) / 4.3));
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: normal;
+}
 /* Focus scrolls the link into view, and the link is only the name. The
    margins are the door's own extent around it, so the whole door and its
    focus outline come into view, not the name alone under the header. */
@@ -1461,8 +1508,9 @@ body:has(.pd-bar) footer :is(a, button) { scroll-margin-top: calc(var(--hdr-h) +
 .pd-door:hover .pd-door-go { border-color: #F0A17E; background: rgba(224, 90, 31, 0.28); transform: translateY(2px); }
 @media (min-width: 768px) and (max-width: 1023.98px) {
   /* Both tracks shrink: a fixed first column left the sentence 30px wide at
-     200% text size. */
-  .pd-door { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; padding: 18px 68px 18px 20px; }
+     200% text size. The first stops at its longest word, the product name,
+     which does not break. */
+  .pd-door { grid-template-columns: minmax(min-content, 2fr) minmax(0, 3fr); align-items: center; padding: 18px 68px 18px 20px; }
   .pd-door-name a { scroll-margin-block: calc(var(--hdr-h) + 4rem) 4.5rem; }
   /* In a row the arrow closes the row, not the name block. */
   .pd-door-id { display: block; }
@@ -1557,7 +1605,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 }
 
 /* One product brief. */
-.pb-head { display: grid; gap: 2rem; }
+.pb-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .pb-facts { order: 2; }
 .pb-outcomes { order: 3; }
 @media (min-width: 1024px) {
@@ -1702,8 +1750,11 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
   font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
   text-transform: uppercase; color: #57534E;
 }
+/* 18px as before from 360px wide up at the usual text size. Below that the
+   value steps down with the window, so "Deterministic" still fits its cell on
+   a 320px phone instead of breaking before its last letter. */
 .pv-highlights dd {
-  margin: 6px 0 0; font-size: 1.125rem; font-weight: 600;
+  margin: 6px 0 0; font-size: clamp(1rem, 5vw, 1.125rem); font-weight: 600;
   line-height: 1.3; letter-spacing: -0.01em; color: #1A1512;
 }
 @media (min-width: 1024px) {
@@ -1907,6 +1958,9 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
     justify-content: center;
   }
   .mq-dup { display: none; }
+  /* The edge fades hide the loop's seam; over a wrapped, still rail they
+     only wash out the logos at each end of a row. */
+  .mq-fade { display: none; }
 }
 
 /* Turning the homepage product cards into links made them focusable for the
@@ -1915,7 +1969,7 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
    `.is-dark .sp-card { box-shadow: none }` is unlayered at (0,2,0) and later in
    the sheet, so it won. What was left was `outline: 2px solid transparent`:
    nothing at all, 1.00:1 against the band. An explicit outline instead, which
-   no box-shadow rule can suppress. #F0A17E is 8.8:1 on navy-700, #C8401A is
+   no box-shadow rule can suppress. #F0A17E is 8.7:1 on navy-700, #C8401A is
    5.0:1 on white — both well over the 3:1 a focus indicator needs. */
 .sp-card:focus-visible {
   outline: 3px solid #C8401A;
@@ -1942,4 +1996,55 @@ body:has(#aegis:target, #aegis :target) .pd-bar:not(.is-live) a[href="#aegis"]::
 }
 .btn-primary:hover {
   background-image: linear-gradient(135deg, #7D250E 0%, #A33315 100%);
+}
+
+/* ── Motion switch ────────────────────────────────────────────────────────
+   <html data-motion="off"> is set by the "Pause animations" button
+   (components/motion-toggle.tsx). It does what the reduced-motion guard at the
+   top of this file does, for a reader who has not set that preference: every
+   animation runs once in no time and ends. A loop comes to rest on its base
+   style; an entrance that fills forwards lands on its final frame, so nothing
+   that was waiting to be revealed is left hidden. Transitions are left alone:
+   they answer the reader's own pointer and scroll and are over in under a
+   second. Switching back on restores the durations and the loops pick up. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  /* Without this a staggered loop still fires once, late: each hero-motif
+     line blinked for a frame when its own delay ran out, seconds after the
+     page had gone still. */
+  animation-delay: 0s !important;
+}
+/* Three things whose resting state is not simply "the loop stopped", the same
+   three the reduced-motion blocks single out: the logo rail has to wrap, or
+   most of the logos stay off-screen for good, and the hero's scan line and
+   traces are only ever drawn mid-flight. */
+html[data-motion="off"] .animate-marquee {
+  animation: none;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+html[data-motion="off"] :is(.mq-dup, .mq-fade) { display: none; }
+html[data-motion="off"] :is(.vh-scan, .vh-trace) { opacity: 0; }
+
+/* The switch as it appears in the corner of an animated band. Dark on either
+   ground, so one treatment serves the navy band and the paper sections. */
+.motion-toggle-band {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2;
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5); /* 3:1 against the navy band; 0.3 was 1.9 to 2.6 */
+  background: rgba(18, 12, 8, 0.62); color: rgba(255, 255, 255, 0.92);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.motion-toggle-band:hover { background: rgba(18, 12, 8, 0.88); border-color: rgba(255, 255, 255, 0.6); color: #fff; }
+.motion-toggle-band:focus-visible { outline: 3px solid #F0A17E; outline-offset: 3px; box-shadow: none; }
+/* The pale ring is for the navy band; on a paper section it needs the darker brand colour to show. */
+.sp:not(.is-dark) .motion-toggle-band:focus-visible { outline-color: #C8401A; }
+@media (min-width: 768px) {
+  .motion-toggle-band { right: 20px; bottom: 20px; }
 }

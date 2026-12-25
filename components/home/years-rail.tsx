@@ -25,6 +25,9 @@ export function YearsRail({ foundedYear, currentYear }: { foundedYear: number; c
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* Opened with "Pause animations" already chosen (the attribute is set
+       before hydration): leave the rail in its finished state, as above. */
+    if (document.documentElement.dataset.motion === "off") return;
 
     el.classList.add("is-armed");
     setYear(foundedYear);
@@ -36,6 +39,12 @@ export function YearsRail({ foundedYear, currentYear }: { foundedYear: number; c
           io.unobserve(entry.target);
           entry.target.classList.add("is-in");
 
+          /* Checked here, not when the effect ran: the reader may have
+             pressed "Pause animations" since. */
+          if (document.documentElement.dataset.motion === "off") {
+            setYear(currentYear);
+            continue;
+          }
           const start = performance.now();
           const tick = (now: number) => {
             const p = Math.min(1, (now - start) / DURATION);
@@ -50,7 +59,7 @@ export function YearsRail({ foundedYear, currentYear }: { foundedYear: number; c
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [foundedYear, span]);
+  }, [foundedYear, currentYear, span]);
 
   return (
     <div ref={ref} className="ab-rail" aria-hidden="true">
