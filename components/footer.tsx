@@ -3,6 +3,7 @@ import Image from "next/image";
 import { contactDetails, navigationItems, serviceCards, siteSettings, withBasePath } from "@/content/site-content";
 import { SocialLinks } from "@/components/social-links";
 import { MotionToggle } from "@/components/motion-toggle";
+import { CopyrightYear } from "@/components/copyright-year";
 import logoSrc  from "@/vibrant-logo-header.png";
 import amphenol   from "@/clients/amphenol.svg";
 import teksystems from "@/clients/teksystems.svg";
@@ -241,7 +242,9 @@ export function Footer() {
       <div className="relative border-t border-white/15">
         <div className="container py-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 text-xs">
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:whitespace-nowrap">
-            <p className="text-xs text-white">© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
+            {/* new Date() here runs at build time; CopyrightYear takes that
+                year and keeps it current in the browser. */}
+            <p className="text-xs text-white">© <CopyrightYear built={new Date().getFullYear()} /> {siteSettings.brandName}. All rights reserved.</p>
             <span className="flex items-center gap-3">
               <Link href="/privacy" className="text-white underline underline-offset-4 decoration-white/35 hover:decoration-white transition-colors">
                 Privacy Policy
