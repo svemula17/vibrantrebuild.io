@@ -208,7 +208,10 @@ export function Footer() {
       {/* ── Client logos, solid white strip so logos are always visible ── */}
       <div className="relative bg-white">
         <div className="container py-8">
-          <p className="text-center text-[11px] font-bold uppercase tracking-[0.22em] mb-7 text-muted">
+          {/* The left padding equals the tracking: the last letter carries
+              its spacing too, which otherwise sets the words a pixel left of
+              the centre of the logo row below. */}
+          <p className="text-center text-[0.6875rem] font-bold uppercase tracking-[0.22em] pl-[0.22em] mb-7 text-muted">
             Clients we&apos;ve served
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:gap-6">
@@ -230,16 +233,20 @@ export function Footer() {
         </div>
       </div>
 
-      {/* ── Copyright bar ── */}
+      {/* ── Copyright bar ──
+          The copyright line carries text-xs itself, because the base `p` rule
+          sets body size and that beats the size this row passes down. The row
+          and the left group wrap by whole items, so the two groups share a
+          line only where both fit and no phrase breaks in the middle. */}
       <div className="relative border-t border-white/15">
-        <div className="container py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <p className="text-white">© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
+        <div className="container py-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 text-xs">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:whitespace-nowrap">
+            <p className="text-xs text-white">© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
             <span className="flex items-center gap-3">
               <Link href="/privacy" className="text-white underline underline-offset-4 decoration-white/35 hover:decoration-white transition-colors">
                 Privacy Policy
               </Link>
-              <span className="text-white/40" aria-hidden="true">·</span>
+              <span className="font-bold text-white/55" aria-hidden="true">·</span>
               <Link href="/disclaimer" className="text-white underline underline-offset-4 decoration-white/35 hover:decoration-white transition-colors">
                 Disclaimer
               </Link>
@@ -255,15 +262,22 @@ export function Footer() {
               Download Brochure
             </a>
           </div>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-white">
-            <span>E-Verify Partner</span>
-            <span className="text-white/55" aria-hidden="true">·</span>
-            <span>NMSDC Certified MBE</span>
-            <span className="text-white/55" aria-hidden="true">·</span>
-            <span>Oracle Partner</span>
-            <span className="text-white/55" aria-hidden="true">·</span>
-            <span>Wrike Solution Partner</span>
-          </p>
+          {/* A list whose dots belong to the item after them (.ft-sep in
+              globals.css): the wrapper clips the dot of whichever item starts
+              a line, so a wrapped row never begins or ends on a stray dot.
+              The padding, cancelled by the margins, keeps the clip edge away
+              from the letters: a browser minimum font size makes them taller
+              than this row's fixed line. A row-start dot sits further out
+              than the side padding, so it stays clipped. */}
+          <div className="overflow-hidden py-2 -my-2 px-1 -mx-1">
+            <ul className="-ml-[2.25em] flex flex-wrap gap-y-1 text-white">
+              {["E-Verify Partner", "NMSDC Certified MBE", "Oracle Partner", "Wrike Solution Partner"].map((c) => (
+                <li key={c} className="ft-sep relative min-w-0 pl-[2.25em]">
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </footer>

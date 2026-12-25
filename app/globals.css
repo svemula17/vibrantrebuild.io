@@ -52,6 +52,14 @@
   h3 { @apply text-h3 text-neutral-900; }
   h4 { @apply text-h4 text-neutral-900; }
   p  { @apply text-body text-neutral-600 max-w-[68ch]; }
+  /* The cap leaves a centred paragraph's box at the left of a wider parent,
+     so its words sit off-centre against whatever is around them. Centre the
+     box as well. :where() keeps this as weak as the rule above, so any
+     margin utility still wins. Two limits: inside a flex or grid parent the
+     auto margins shrink the paragraph to its text, and a responsive variant
+     (md:text-center) is not followed. */
+  p:where(.text-center),
+  :where(.text-center) > p { margin-left: auto; margin-right: auto; }
 
   ::selection    { @apply bg-brand-600/20 text-neutral-900; }
   :focus-visible { @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-white rounded; }
@@ -2047,4 +2055,15 @@ html[data-motion="off"] :is(.vh-scan, .vh-trace) { opacity: 0; }
 .sp:not(.is-dark) .motion-toggle-band:focus-visible { outline-color: #C8401A; }
 @media (min-width: 768px) {
   .motion-toggle-band { right: 20px; bottom: 20px; }
+}
+
+/* Footer partner list: the separator belongs to the item after it. A text
+   glyph, not a drawn box: every dot comes out the same size, it survives
+   forced colours and it prints. The empty alternative text keeps a screen
+   reader from announcing it; a browser without that syntax keeps the line
+   before it. */
+.ft-sep::before {
+  content: "\00B7"; content: "\00B7" / "";
+  position: absolute; left: 0; top: 0; width: 2.25em; text-align: center;
+  font-weight: 700; color: rgba(255, 255, 255, 0.55);
 }
