@@ -12,7 +12,21 @@ import { CtaCallback }  from "@/components/home/cta-callback";
 
 // Layout no longer sets a global canonical (it leaked onto every child page);
 // the homepage declares its own. Title/description/OG inherit from layout.
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+// Keywords are set per page, where they are true of the page: here, on
+// /products, on each product page and on the security practice page. Search
+// engines give the tag little or no weight, so the list stays short.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  keywords: [
+    "cybersecurity products",
+    "AI security",
+    "cloud security",
+    "AI agent security",
+    "cloud security posture management",
+    "cybersecurity services",
+    "IT services"
+  ]
+};
 
 export default function HomePage() {
   return (

@@ -50,7 +50,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return pageMeta({
     title: service.seoTitle ?? service.title,
     description: service.metaDescription ?? service.summary,
-    path: `/services/${slug}`
+    path: `/services/${slug}`,
+    keywords:
+      slug === "cybersecurity"
+        ? [
+            "cybersecurity consulting",
+            "cybersecurity services",
+            "zero trust security",
+            "SOC operations",
+            "SOC 2 readiness",
+            "cloud security",
+            "AI security",
+            "cybersecurity products"
+          ]
+        : undefined
   });
 }
 

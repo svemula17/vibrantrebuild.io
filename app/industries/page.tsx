@@ -5,9 +5,9 @@ import { industries } from "@/content/industries";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Healthcare & Insurance IT Consulting",
+  title: "IT & Security Consulting by Industry",
   description:
-    "Where Vibrant Inc has deep vertical experience: IT consulting for healthcare providers and insurance carriers, from Princeton, New Jersey.",
+    "IT and security consulting by industry from Vibrant Inc: financial services, technology, logistics, healthcare, insurance and more, from Princeton, New Jersey.",
   path: "/industries"
 });
 

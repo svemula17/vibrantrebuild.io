@@ -44,12 +44,14 @@ export const siteSettings = {
   // statement lives in the homepage H1 (hero-slider).
   // Leads with cloud and AI security: buyers were filing the products under
   // general "cyber", and what they secure is the cloud, the integrations
-  // between services, and AI agents. Cybersecurity stays the name of the
-  // services practice; ERP and data keep their keywords in the description
-  // rather than the title, which has room for two ideas, not five.
-  defaultTitle: "Cloud & AI Security Solutions | Vibrant Inc",
+  // between services, and AI agents. "Products" is in the title because the
+  // three products are what a searcher is looking for; "cybersecurity
+  // products" is the phrase they type, so the description opens with it.
+  // ERP and data keep their keywords in the description rather than the
+  // title, which has room for two ideas, not five.
+  defaultTitle: "Cloud & AI Security Products and IT Services | Vibrant Inc",
   defaultDescription:
-    "Cloud and AI security products, plus cybersecurity, AI, cloud, ERP and data services for mid-market and enterprise teams. Vibrant Inc, founder-led since 2000.",
+    "Cybersecurity products for cloud and AI (Aegis, kaveo, Vectasec), plus cybersecurity, AI, cloud, ERP and data services. Vibrant Inc, founder-led since 2000.",
   careersUrl: "/careers",
   phonePrimary: "609-945-2244",
   phoneSecondary: "609-945-0442",
@@ -264,7 +266,7 @@ const ICONS = {
 export const serviceCards: ServiceCard[] = [
   {
     slug: "ai-readiness",
-    seoTitle: "Generative AI Consulting & Enterprise AI Search",
+    seoTitle: "Generative AI Consulting & Enterprise Search",
     kicker: "Generative AI",
     title: "Generative AI",
     summary:
@@ -426,7 +428,7 @@ export const serviceCards: ServiceCard[] = [
     slug: "cybersecurity",
     seoTitle: "Cybersecurity Consulting & Compliance Services",
     metaDescription:
-      "Zero-trust security, 24×7 SOC coverage, and audit-ready SOC 2, HIPAA, PCI, and CMMC compliance, backed by Vibrant's AI Shield detection platform.",
+      "Cybersecurity consulting from Vibrant: zero-trust design, 24×7 SOC operations, SOC 2, HIPAA, PCI and CMMC readiness, and the Aegis, kaveo and Vectasec products.",
     kicker: "Cybersecurity & Compliance",
     title: "Cybersecurity & Compliance",
     summary:
@@ -2067,7 +2069,7 @@ export const insights: Insight[] = [
   },
   {
     slug: "clean-core-discipline",
-    seoTitle: "SAP Clean Core: Upgrades in Weeks, Not Quarters",
+    seoTitle: "SAP Clean Core: Upgrade in Weeks, Not Quarters",
     relatedServices: ["sap-solutions", "sap-solutions"],
     title: "Clean Core: The Discipline That Makes S/4HANA Upgrades Cheap",
     date: "April 2026",

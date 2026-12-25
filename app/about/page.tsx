@@ -24,7 +24,7 @@ import {
 import anniversary from "@/assets/anniversary.png";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Us: Enterprise Experience, Founder-Led Since 2000",
+  title: "About Us: Founder-Led IT Services Since 2000",
   description:
     "Vibrant Inc is an IT services and solutions company that helps businesses modernize and manage technology: cybersecurity, ERP and digital transformation.",
   path: "/about"
