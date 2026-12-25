@@ -36,77 +36,6 @@ export type Industry = {
 
 export const industries: Industry[] = [
   {
-    slug: "manufacturing",
-    seoTitle: "Manufacturing SAP ERP & IT Consulting",
-    kicker: "Industries",
-    title: "Manufacturing",
-    summary:
-      "Vibrant runs the SAP estate behind the plant floor and the supply chain, S/4HANA, EWM, TM, IBP, and PP, plus the support and analytics that keep production moving.",
-    metaDescription:
-      "Manufacturing technology consulting from Vibrant Inc: SAP S/4HANA, EWM, TM, IBP and PP, application management across shifts, and plant analytics.",
-    intro: [
-      "Manufacturing does not get a quiet maintenance weekend. A warehouse management change that goes wrong stops putaway, a transport planning error strands trailers at the dock, and a bad transport into production shows up as operators standing still on a line that only earns while it moves.",
-      "We work on the SAP estate that runs the plant and the supply chain around it, with clean core discipline so the next upgrade is uneventful, application support scheduled around your shift pattern rather than office hours, and production, quality, and supplier data landed in one place so the plant and the executive team work from the same numbers."
-    ],
-    capabilities: [
-      {
-        title: "S/4HANA migration and clean core",
-        body:
-          "Moving to S/4HANA on a site that runs around the clock means cutover windows measured in hours, not weekends. We plan the move against the production calendar, keep custom code out of the core, and put extensions on BTP so the next upgrade is not another shutdown.",
-        points: [
-          "ABAP custom code reviewed, retired, or rebuilt as BTP extensions and Fiori apps",
-          "Cutover and regression testing sequenced around live production, not around IT"
-        ]
-      },
-      {
-        title: "Warehouse, transport, and production planning",
-        body:
-          "EWM, TM, PP, and IBP are where an ERP program meets the dock door and the work center. We configure and tune those modules to how your plant actually sequences work, then keep them tuned as volumes, routes, and supplier lead times change.",
-        points: [
-          "EWM and TM for putaway, picking, yard moves, and freight execution",
-          "PP and IBP so the production plan and the demand plan reference the same numbers"
-        ]
-      },
-      {
-        title: "Application management across shifts",
-        body:
-          "A line stop is not a ticket, it is lost output. We cover SAP AMS and service desk on a schedule built around your shift pattern, with AI ticket classification routing plant floor issues to the person who can clear them instead of into a queue.",
-        points: [
-          "Run support and enhancement from Princeton and the Hyderabad delivery center",
-          "Workflow automation and OCR for supplier invoices, receiving paperwork, and approvals"
-        ]
-      },
-      {
-        title: "Plant and supply chain analytics",
-        body:
-          "Throughput, scrap, on-time delivery, and supplier performance usually live in four systems and one spreadsheet. We land ERP, shop floor, and quality data in Snowflake or Databricks and put the result in front of plant managers and the executive team in Power BI.",
-        points: [
-          "Dashboards for yield, downtime, and on-time-in-full by site and by line",
-          "Forecasting and predictive models for demand, spare parts, and supplier risk"
-        ]
-      }
-    ],
-    stack: [
-      "SAP S/4HANA",
-      "SAP EWM",
-      "SAP TM",
-      "SAP IBP",
-      "SAP PP",
-      "SAP BTP",
-      "SAP Fiori",
-      "Snowflake",
-      "Power BI"
-    ],
-    bestFit:
-      "Plant, supply chain, and IT leaders running SAP across multiple sites, where every ERP change has to land without stopping a line.",
-    relatedServices: [
-      "erp-optimization",
-      "managed-it",
-      "data-analytics",
-      "cybersecurity"
-    ]
-  },
-  {
     slug: "financial-services",
     seoTitle: "Financial Services IT & Security Consulting",
     kicker: "Industries",
@@ -248,6 +177,274 @@ export const industries: Industry[] = [
     ]
   },
   {
+    slug: "logistics",
+    seoTitle: "Logistics IT & SAP EWM/TM Consulting",
+    kicker: "Industries",
+    title: "Logistics",
+    summary:
+      "Warehouse and transport execution, shipment visibility across every handoff, and the analytics that finally show margin per shipment.",
+    metaDescription:
+      "Logistics technology consulting from Vibrant Inc: SAP EWM and TM, shipment visibility, freight cost analytics, and managed integration support.",
+    intro: [
+      "Logistics is executed outside your own four walls. Custody passes between warehouse, carrier, broker, and customer, and each handoff lands in a different system owned by a different party, so a shipment that reads on time in your ERP may already be sitting on a dock. Margin per shipment is thin, which means an error another industry would absorb gets multiplied by volume before anyone sees it.",
+      "We work the three layers where that shows up. SAP EWM and TM for warehouse and transport execution, analytics that join order, shipment, and freight cost data into one view of margin, and managed services that automate the document handling and integration between your systems and your partners'. Vibrant has run SAP and application support programs since 2000, and the VIBRANT Method governs how a change is tested and cut over in an operation that never stops."
+    ],
+    capabilities: [
+      {
+        title: "Warehouse execution on SAP EWM",
+        body:
+          "EWM decides how a warehouse behaves under load, from putaway strategy to wave planning to labor allocation. We configure and tune it against your actual order profile and keep the build inside clean core, so the next upgrade does not undo the work.",
+        points: [
+          "EWM configuration for putaway, picking, wave, packing, and yard processes",
+          "Fiori screens designed for the scanner and the floor, not the desk"
+        ]
+      },
+      {
+        title: "Transport planning and freight settlement",
+        body:
+          "SAP TM is where planning, carrier selection, and freight cost meet, and where a small configuration gap becomes an invoice nobody can reconcile. We build out planning profiles, charge management, and settlement so the freight you pay matches the freight you actually moved.",
+        points: [
+          "Transportation planning, carrier selection, and tendering in SAP TM",
+          "Freight cost and settlement tied back to the shipment record"
+        ]
+      },
+      {
+        title: "Visibility and margin per shipment",
+        body:
+          "Most operators can report cost by lane and cost by month but not margin by shipment, because the numbers sit in systems that were never joined. We consolidate order, warehouse, transport, and billing data in Snowflake or Databricks and put the result into dashboards that hold up in a rate negotiation.",
+        points: [
+          "One data layer covering orders, shipments, freight cost, and service levels",
+          "Forecasting for volume, capacity, and lane cost movement"
+        ]
+      },
+      {
+        title: "Partner integration and document automation",
+        body:
+          "Every handoff to a carrier, broker, or customer arrives in a different document format with a different exception attached. We automate the document processing and the application integration between your systems and theirs, and run the service desk that handles what falls out.",
+        points: [
+          "OCR and automated matching for freight invoices, bills of lading, and proof of delivery",
+          "Enterprise application integration across ERP, warehouse, carrier, and customer systems"
+        ]
+      }
+    ],
+    stack: [
+      "SAP S/4HANA",
+      "SAP EWM",
+      "SAP TM",
+      "SAP IBP",
+      "SAP Fiori",
+      "SAP BTP",
+      "Snowflake",
+      "Databricks",
+      "Power BI"
+    ],
+    bestFit:
+      "Third-party logistics providers, distributors, and manufacturers running their own warehouse and transport operations on SAP, where margin per shipment is under pressure and handoffs are where visibility breaks.",
+    relatedServices: [
+      "erp-optimization",
+      "data-analytics",
+      "managed-it"
+    ]
+  },
+  {
+    slug: "healthcare",
+    seoTitle: "Healthcare IT Consulting & EHR Modernization",
+    kicker: "Industries",
+    title: "Healthcare",
+    summary:
+      "Digitization, cloud migration, and analytics for providers who cannot trade patient care for a platform upgrade.",
+    metaDescription:
+      "Healthcare technology consulting from Vibrant Inc: EHR modernization, telemedicine, HIPAA-aligned cloud, predictive analytics, and appointment optimization.",
+    intro: [
+      "Healthcare organizations carry a harder version of every problem in this catalogue. The systems are clinical, the data is regulated, and the maintenance window is whatever hour the ward is quietest.",
+      "We work across digitization, cloud migration, and data analytics so providers can make decisions on their own data without putting patient care or compliance at risk."
+    ],
+    capabilities: [
+      {
+        title: "Electronic Health Records",
+        body:
+          "Move off paper and disconnected systems onto secure, interoperable records, so access and collaboration improve without loosening privacy or compliance.",
+        points: [
+          "Interoperability between systems that were never designed to talk",
+          "Access and audit controls that survive a compliance review"
+        ]
+      },
+      {
+        title: "Telemedicine",
+        body:
+          "Virtual consultation and remote patient monitoring, extending care beyond the clinic and widening access without adding clinic hours."
+      },
+      {
+        title: "Cloud infrastructure",
+        body:
+          "Migrate healthcare IT to the cloud for scale and cost control, with storage, collaboration, and resource use planned around clinical uptime rather than a migration calendar.",
+        points: [
+          "Private networking so system components talk over isolated channels",
+          "Security and compliance safeguards applied to data at rest and in transit"
+        ]
+      },
+      {
+        title: "Predictive analytics",
+        body:
+          "Surface patterns across large volumes of healthcare data to identify risk earlier, refine treatment planning, and improve outcomes.",
+        points: [
+          "Custom dashboards tracking the indicators leadership actually reviews",
+          "Reporting built for continuous improvement, not a quarterly export"
+        ]
+      },
+      {
+        title: "Appointment optimization",
+        body:
+          "Scheduling is where capacity quietly leaks. We model historical appointment data to predict cancellations and no-shows, then act on the prediction rather than filing it.",
+        points: [
+          "Models that forecast cancellation and no-show rates from historical records",
+          "Waitlist prioritization by urgency and availability, not queue position",
+          "Real-time slot notifications to waitlisted patients as openings appear",
+          "Automated reminders and confirmations over secure email and SMS channels",
+          "Intelligent rescheduling options offered before a slot is lost"
+        ]
+      }
+    ],
+    stack: [
+      "Azure Data Services",
+      "Azure Machine Learning",
+      "Azure Event Grid / Event Hub",
+      "Azure API Management",
+      "SendGrid",
+      "Twilio",
+      "Cloudflare",
+      "Palo Alto Networks"
+    ],
+    bestFit:
+      "Providers modernizing clinical or administrative systems where patient data protection and continuity of care are non-negotiable.",
+    relatedServices: ["cloud-modernization", "data-analytics", "cybersecurity", "ai-readiness"]
+  },
+  {
+    slug: "insurance",
+    seoTitle: "Insurance Technology Consulting",
+    kicker: "Industries",
+    title: "Insurance",
+    summary:
+      "Claims, pre-authorization, and policyholder communication platforms for small and mid-size healthcare insurance providers.",
+    metaDescription:
+      "Insurance technology from Vibrant Inc: claim management portals, pre-authorization workflows, AI-assisted claim processing, and automated policyholder alerts.",
+    intro: [
+      "Smaller and mid-size healthcare insurance providers compete against carriers with far larger technology budgets. The gap usually shows up in claims handling, where manual process and paperwork slow settlement and frustrate everyone in the chain.",
+      "We build the portals and platforms that close that gap: claim management, pre-authorization, AI-assisted processing, and policyholder communication, integrated with the systems and workflows already in place."
+    ],
+    capabilities: [
+      {
+        title: "Claim management portal",
+        body:
+          "One portal covering submission, adjudication, and settlement. Manual steps are automated, paperwork drops, and insurers, providers, and policyholders work from the same view of a claim.",
+        points: [
+          "Track and manage claims without chasing status across systems",
+          "Less administrative load, and claims that move on time"
+        ]
+      },
+      {
+        title: "Pre-authorization",
+        body:
+          "Providers submit pre-authorization requests without friction, and insurers review them through workflows that keep approvals moving while staying inside regulatory guidelines.",
+        points: [
+          "Intelligent routing so requests reach the right reviewer",
+          "Fewer errors and faster provision of necessary care"
+        ]
+      },
+      {
+        title: "AI-assisted claim processing",
+        body:
+          "Claim data is analyzed for patterns, flagging suspected fraud while accelerating valid claims. Less manual effort, better accuracy, and prompt fair settlement for policyholders."
+      },
+      {
+        title: "Policyholder communication",
+        body:
+          "Automated SMS and email keeps policyholders informed on claim status, renewal reminders, and policy changes, with personalized messaging and automated delivery."
+      }
+    ],
+    stack: [
+      "Claim management portals",
+      "Pre-authorization workflows",
+      "AI claim analysis",
+      "Automated SMS / email",
+      "Systems integration"
+    ],
+    bestFit:
+      "Small and mid-size healthcare insurance providers modernizing claims and policyholder experience without replacing every system at once.",
+    relatedServices: ["ai-readiness", "data-analytics", "cloud-modernization", "managed-it"]
+  },
+  {
+    slug: "manufacturing",
+    seoTitle: "Manufacturing SAP ERP & IT Consulting",
+    kicker: "Industries",
+    title: "Manufacturing",
+    summary:
+      "Vibrant runs the SAP estate behind the plant floor and the supply chain, S/4HANA, EWM, TM, IBP, and PP, plus the support and analytics that keep production moving.",
+    metaDescription:
+      "Manufacturing technology consulting from Vibrant Inc: SAP S/4HANA, EWM, TM, IBP and PP, application management across shifts, and plant analytics.",
+    intro: [
+      "Manufacturing does not get a quiet maintenance weekend. A warehouse management change that goes wrong stops putaway, a transport planning error strands trailers at the dock, and a bad transport into production shows up as operators standing still on a line that only earns while it moves.",
+      "We work on the SAP estate that runs the plant and the supply chain around it, with clean core discipline so the next upgrade is uneventful, application support scheduled around your shift pattern rather than office hours, and production, quality, and supplier data landed in one place so the plant and the executive team work from the same numbers."
+    ],
+    capabilities: [
+      {
+        title: "S/4HANA migration and clean core",
+        body:
+          "Moving to S/4HANA on a site that runs around the clock means cutover windows measured in hours, not weekends. We plan the move against the production calendar, keep custom code out of the core, and put extensions on BTP so the next upgrade is not another shutdown.",
+        points: [
+          "ABAP custom code reviewed, retired, or rebuilt as BTP extensions and Fiori apps",
+          "Cutover and regression testing sequenced around live production, not around IT"
+        ]
+      },
+      {
+        title: "Warehouse, transport, and production planning",
+        body:
+          "EWM, TM, PP, and IBP are where an ERP program meets the dock door and the work center. We configure and tune those modules to how your plant actually sequences work, then keep them tuned as volumes, routes, and supplier lead times change.",
+        points: [
+          "EWM and TM for putaway, picking, yard moves, and freight execution",
+          "PP and IBP so the production plan and the demand plan reference the same numbers"
+        ]
+      },
+      {
+        title: "Application management across shifts",
+        body:
+          "A line stop is not a ticket, it is lost output. We cover SAP AMS and service desk on a schedule built around your shift pattern, with AI ticket classification routing plant floor issues to the person who can clear them instead of into a queue.",
+        points: [
+          "Run support and enhancement from Princeton and the Hyderabad delivery center",
+          "Workflow automation and OCR for supplier invoices, receiving paperwork, and approvals"
+        ]
+      },
+      {
+        title: "Plant and supply chain analytics",
+        body:
+          "Throughput, scrap, on-time delivery, and supplier performance usually live in four systems and one spreadsheet. We land ERP, shop floor, and quality data in Snowflake or Databricks and put the result in front of plant managers and the executive team in Power BI.",
+        points: [
+          "Dashboards for yield, downtime, and on-time-in-full by site and by line",
+          "Forecasting and predictive models for demand, spare parts, and supplier risk"
+        ]
+      }
+    ],
+    stack: [
+      "SAP S/4HANA",
+      "SAP EWM",
+      "SAP TM",
+      "SAP IBP",
+      "SAP PP",
+      "SAP BTP",
+      "SAP Fiori",
+      "Snowflake",
+      "Power BI"
+    ],
+    bestFit:
+      "Plant, supply chain, and IT leaders running SAP across multiple sites, where every ERP change has to land without stopping a line.",
+    relatedServices: [
+      "erp-optimization",
+      "managed-it",
+      "data-analytics",
+      "cybersecurity"
+    ]
+  },
+  {
     slug: "retail",
     seoTitle: "Retail IT, ERP & Omnichannel Consulting",
     kicker: "Industries",
@@ -313,76 +510,6 @@ export const industries: Industry[] = [
       "Retail IT, supply chain, and digital leaders who own an inventory number that has to be right on the site, in the store, and in the warehouse at the same time.",
     relatedServices: [
       "ai-digital-experience",
-      "erp-optimization",
-      "data-analytics",
-      "managed-it"
-    ]
-  },
-  {
-    slug: "logistics",
-    seoTitle: "Logistics IT & SAP EWM/TM Consulting",
-    kicker: "Industries",
-    title: "Logistics",
-    summary:
-      "Warehouse and transport execution, shipment visibility across every handoff, and the analytics that finally show margin per shipment.",
-    metaDescription:
-      "Logistics technology consulting from Vibrant Inc: SAP EWM and TM, shipment visibility, freight cost analytics, and managed integration support.",
-    intro: [
-      "Logistics is executed outside your own four walls. Custody passes between warehouse, carrier, broker, and customer, and each handoff lands in a different system owned by a different party, so a shipment that reads on time in your ERP may already be sitting on a dock. Margin per shipment is thin, which means an error another industry would absorb gets multiplied by volume before anyone sees it.",
-      "We work the three layers where that shows up. SAP EWM and TM for warehouse and transport execution, analytics that join order, shipment, and freight cost data into one view of margin, and managed services that automate the document handling and integration between your systems and your partners'. Vibrant has run SAP and application support programs since 2000, and the VIBRANT Method governs how a change is tested and cut over in an operation that never stops."
-    ],
-    capabilities: [
-      {
-        title: "Warehouse execution on SAP EWM",
-        body:
-          "EWM decides how a warehouse behaves under load, from putaway strategy to wave planning to labor allocation. We configure and tune it against your actual order profile and keep the build inside clean core, so the next upgrade does not undo the work.",
-        points: [
-          "EWM configuration for putaway, picking, wave, packing, and yard processes",
-          "Fiori screens designed for the scanner and the floor, not the desk"
-        ]
-      },
-      {
-        title: "Transport planning and freight settlement",
-        body:
-          "SAP TM is where planning, carrier selection, and freight cost meet, and where a small configuration gap becomes an invoice nobody can reconcile. We build out planning profiles, charge management, and settlement so the freight you pay matches the freight you actually moved.",
-        points: [
-          "Transportation planning, carrier selection, and tendering in SAP TM",
-          "Freight cost and settlement tied back to the shipment record"
-        ]
-      },
-      {
-        title: "Visibility and margin per shipment",
-        body:
-          "Most operators can report cost by lane and cost by month but not margin by shipment, because the numbers sit in systems that were never joined. We consolidate order, warehouse, transport, and billing data in Snowflake or Databricks and put the result into dashboards that hold up in a rate negotiation.",
-        points: [
-          "One data layer covering orders, shipments, freight cost, and service levels",
-          "Forecasting for volume, capacity, and lane cost movement"
-        ]
-      },
-      {
-        title: "Partner integration and document automation",
-        body:
-          "Every handoff to a carrier, broker, or customer arrives in a different document format with a different exception attached. We automate the document processing and the application integration between your systems and theirs, and run the service desk that handles what falls out.",
-        points: [
-          "OCR and automated matching for freight invoices, bills of lading, and proof of delivery",
-          "Enterprise application integration across ERP, warehouse, carrier, and customer systems"
-        ]
-      }
-    ],
-    stack: [
-      "SAP S/4HANA",
-      "SAP EWM",
-      "SAP TM",
-      "SAP IBP",
-      "SAP Fiori",
-      "SAP BTP",
-      "Snowflake",
-      "Databricks",
-      "Power BI"
-    ],
-    bestFit:
-      "Third-party logistics providers, distributors, and manufacturers running their own warehouse and transport operations on SAP, where margin per shipment is under pressure and handoffs are where visibility breaks.",
-    relatedServices: [
       "erp-optimization",
       "data-analytics",
       "managed-it"
@@ -670,133 +797,6 @@ export const industries: Industry[] = [
       "data-analytics",
       "managed-it"
     ]
-  },
-  {
-    slug: "healthcare",
-    seoTitle: "Healthcare IT Consulting & EHR Modernization",
-    kicker: "Industries",
-    title: "Healthcare",
-    summary:
-      "Digitization, cloud migration, and analytics for providers who cannot trade patient care for a platform upgrade.",
-    metaDescription:
-      "Healthcare technology consulting from Vibrant Inc: EHR modernization, telemedicine, HIPAA-aligned cloud, predictive analytics, and appointment optimization.",
-    intro: [
-      "Healthcare organizations carry a harder version of every problem in this catalogue. The systems are clinical, the data is regulated, and the maintenance window is whatever hour the ward is quietest.",
-      "We work across digitization, cloud migration, and data analytics so providers can make decisions on their own data without putting patient care or compliance at risk."
-    ],
-    capabilities: [
-      {
-        title: "Electronic Health Records",
-        body:
-          "Move off paper and disconnected systems onto secure, interoperable records, so access and collaboration improve without loosening privacy or compliance.",
-        points: [
-          "Interoperability between systems that were never designed to talk",
-          "Access and audit controls that survive a compliance review"
-        ]
-      },
-      {
-        title: "Telemedicine",
-        body:
-          "Virtual consultation and remote patient monitoring, extending care beyond the clinic and widening access without adding clinic hours."
-      },
-      {
-        title: "Cloud infrastructure",
-        body:
-          "Migrate healthcare IT to the cloud for scale and cost control, with storage, collaboration, and resource use planned around clinical uptime rather than a migration calendar.",
-        points: [
-          "Private networking so system components talk over isolated channels",
-          "Security and compliance safeguards applied to data at rest and in transit"
-        ]
-      },
-      {
-        title: "Predictive analytics",
-        body:
-          "Surface patterns across large volumes of healthcare data to identify risk earlier, refine treatment planning, and improve outcomes.",
-        points: [
-          "Custom dashboards tracking the indicators leadership actually reviews",
-          "Reporting built for continuous improvement, not a quarterly export"
-        ]
-      },
-      {
-        title: "Appointment optimization",
-        body:
-          "Scheduling is where capacity quietly leaks. We model historical appointment data to predict cancellations and no-shows, then act on the prediction rather than filing it.",
-        points: [
-          "Models that forecast cancellation and no-show rates from historical records",
-          "Waitlist prioritization by urgency and availability, not queue position",
-          "Real-time slot notifications to waitlisted patients as openings appear",
-          "Automated reminders and confirmations over secure email and SMS channels",
-          "Intelligent rescheduling options offered before a slot is lost"
-        ]
-      }
-    ],
-    stack: [
-      "Azure Data Services",
-      "Azure Machine Learning",
-      "Azure Event Grid / Event Hub",
-      "Azure API Management",
-      "SendGrid",
-      "Twilio",
-      "Cloudflare",
-      "Palo Alto Networks"
-    ],
-    bestFit:
-      "Providers modernizing clinical or administrative systems where patient data protection and continuity of care are non-negotiable.",
-    relatedServices: ["cloud-modernization", "data-analytics", "cybersecurity", "ai-readiness"]
-  },
-  {
-    slug: "insurance",
-    seoTitle: "Insurance Technology Consulting",
-    kicker: "Industries",
-    title: "Insurance",
-    summary:
-      "Claims, pre-authorization, and policyholder communication platforms for small and mid-size healthcare insurance providers.",
-    metaDescription:
-      "Insurance technology from Vibrant Inc: claim management portals, pre-authorization workflows, AI-assisted claim processing, and automated policyholder alerts.",
-    intro: [
-      "Smaller and mid-size healthcare insurance providers compete against carriers with far larger technology budgets. The gap usually shows up in claims handling, where manual process and paperwork slow settlement and frustrate everyone in the chain.",
-      "We build the portals and platforms that close that gap: claim management, pre-authorization, AI-assisted processing, and policyholder communication, integrated with the systems and workflows already in place."
-    ],
-    capabilities: [
-      {
-        title: "Claim management portal",
-        body:
-          "One portal covering submission, adjudication, and settlement. Manual steps are automated, paperwork drops, and insurers, providers, and policyholders work from the same view of a claim.",
-        points: [
-          "Track and manage claims without chasing status across systems",
-          "Less administrative load, and claims that move on time"
-        ]
-      },
-      {
-        title: "Pre-authorization",
-        body:
-          "Providers submit pre-authorization requests without friction, and insurers review them through workflows that keep approvals moving while staying inside regulatory guidelines.",
-        points: [
-          "Intelligent routing so requests reach the right reviewer",
-          "Fewer errors and faster provision of necessary care"
-        ]
-      },
-      {
-        title: "AI-assisted claim processing",
-        body:
-          "Claim data is analyzed for patterns, flagging suspected fraud while accelerating valid claims. Less manual effort, better accuracy, and prompt fair settlement for policyholders."
-      },
-      {
-        title: "Policyholder communication",
-        body:
-          "Automated SMS and email keeps policyholders informed on claim status, renewal reminders, and policy changes, with personalized messaging and automated delivery."
-      }
-    ],
-    stack: [
-      "Claim management portals",
-      "Pre-authorization workflows",
-      "AI claim analysis",
-      "Automated SMS / email",
-      "Systems integration"
-    ],
-    bestFit:
-      "Small and mid-size healthcare insurance providers modernizing claims and policyholder experience without replacing every system at once.",
-    relatedServices: ["ai-readiness", "data-analytics", "cloud-modernization", "managed-it"]
   }
 ];
 

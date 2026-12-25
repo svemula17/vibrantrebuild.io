@@ -62,7 +62,7 @@ export function Hero() {
 
         <div className="vh-copy">
           <p className="vh-1 text-eyebrow uppercase text-brand-800">
-            Manufacturing · Distribution · Healthcare
+            Financial Services · Technology
           </p>
           <div className="vh-rule" aria-hidden />
 

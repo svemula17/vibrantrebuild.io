@@ -164,9 +164,9 @@ export const leadership: Leader[] = [
     role: "Principal Enterprise Architect",
     initials: "CK",
     bio: [
-      "Chaitanya is an accomplished enterprise technology leader with over 22 years of experience in cloud transformation, Azure architecture, AI, DevOps, and application modernization. He has led enterprise programs for Fortune 500 organizations, delivering scalable cloud-native solutions, modern engineering practices, and digital transformation initiatives that drive business innovation and operational excellence."
+      "Chaitanya is an enterprise technology leader with more than 22 years of experience in cloud transformation, Azure architecture, AI, DevOps, and application modernization. He has led enterprise programs for Fortune 500 organizations, delivering scalable cloud-native solutions, modern engineering practices, and digital transformation initiatives that drive business innovation and operational excellence."
     ],
-    expertise: ["Azure Architecture", "Cloud Transformation", "App Modernization", "DevOps", "AI"]
+    expertise: ["Azure Architecture", "Cloud Transformation", "App Modernization", "DevOps & AI"]
   },
   {
     id: "sathish-donthula",
@@ -174,7 +174,7 @@ export const leadership: Leader[] = [
     role: "Principal SAP Solution Architect",
     initials: "SD",
     bio: [
-      "A seasoned SAP technology leader with over 15 years of experience delivering enterprise SAP solutions across S/4HANA, SAP ECC, and SAP BTP. He has led complex SAP transformation initiatives for global organizations including Chevron, Johnson & Johnson, Toshiba, Canon Medical, and Hanes, helping clients modernize their SAP environments through scalable architecture, innovation, and technical excellence."
+      "Sathish is an SAP technology leader with more than 15 years of experience delivering enterprise SAP solutions across S/4HANA, SAP ECC, and SAP BTP. He has led complex SAP transformation initiatives for global organizations including Chevron, Johnson & Johnson, Toshiba, Canon Medical, and Hanes, modernizing their SAP environments through scalable architecture, innovation, and technical excellence."
     ],
     expertise: ["S/4HANA", "SAP ECC", "SAP BTP", "SAP Integration"]
   },
@@ -184,9 +184,9 @@ export const leadership: Leader[] = [
     role: "Principal Cybersecurity Architect",
     initials: "D",
     bio: [
-      "A seasoned cybersecurity leader with extensive experience in enterprise security architecture, cloud security, Zero Trust, governance, risk management, and regulatory compliance. He helps organizations build secure, resilient technology environments by integrating cybersecurity into every phase of digital transformation, enabling businesses to innovate with confidence."
+      "Dishanth is a cybersecurity leader whose core strength is governance, risk, and compliance, backed by extensive experience in enterprise security architecture, cloud security, and Zero Trust. He helps organizations meet regulatory requirements and build secure, resilient technology environments by integrating security into every phase of digital transformation, so they can innovate with confidence."
     ],
-    expertise: ["Zero Trust", "Cloud Security", "GRC & Compliance", "Security Architecture"]
+    expertise: ["GRC & Compliance", "Security Architecture", "Zero Trust", "Cloud Security"]
   },
   {
     id: "ai-solutions-architect",
@@ -194,7 +194,7 @@ export const leadership: Leader[] = [
     role: "Principal AI Solutions Architect",
     initials: "SV",
     bio: [
-      "An experienced AI technology leader specializing in Generative AI, Agentic AI, machine learning, intelligent automation, and enterprise AI integration. He partners with organizations to design and implement secure, scalable AI solutions that improve business performance, accelerate innovation, and enable successful digital transformation."
+      "Sai Varma is an AI technology leader specializing in Generative AI, Agentic AI, machine learning, intelligent automation, and enterprise AI integration. He partners with organizations to design and implement secure, scalable AI solutions that work with the enterprise systems they already run, improving business performance, accelerating innovation, and enabling successful digital transformation."
     ],
     expertise: ["Generative AI", "Agentic AI", "Machine Learning", "Intelligent Automation"]
   },
@@ -204,31 +204,29 @@ export const leadership: Leader[] = [
     role: "Enterprise Applications & Digital Architect",
     initials: "VG",
     bio: [
-      "A seasoned technology leader with extensive experience in enterprise applications, Oracle ERP, digital transformation, and cloud technologies. Vamsee designs and delivers scalable enterprise solutions, helping organizations modernize business processes, integrate complex application ecosystems, and accelerate digital innovation.",
-      "With deep expertise in Oracle ERP, enterprise architecture, cloud platforms, and systems integration, he has led large-scale transformation initiatives across finance, supply chain, human resources, and customer engagement. His strategic approach combines business insight with technical excellence to deliver secure, intelligent, and future-ready solutions that improve operational efficiency and support long-term growth.",
-      "He works closely with executive leadership to align technology investments with business objectives, applying emerging technologies including AI, automation, and cloud-native architectures so organizations can innovate with confidence and stay competitive."
+      "Vamsee is a technology leader with extensive experience in enterprise applications, Oracle ERP, enterprise architecture, cloud platforms, and systems integration. He has led large-scale transformation initiatives across finance, supply chain, human resources, and customer engagement, working with executive leadership to align technology with business objectives through AI, automation, and cloud-native design."
     ],
     expertise: ["Oracle ERP", "Enterprise Architecture", "Cloud Platforms", "Systems Integration"]
   },
   {
     id: "sai-vemula",
     name: "Sai Vemula",
-    role: "Product Security Engineer",
+    role: "Product Security Engineer / AI Security Engineer / GRC",
     initials: "SV",
     bio: [
-      "Sai works on product security for AI systems, embedding security into how software is designed and shipped rather than auditing it after the fact. His focus spans AI and LLM security, application security, threat modeling, and secure development practices across cloud-native systems."
+      "Sai works on product security for AI systems, embedding security into how software is designed and shipped rather than auditing it after the fact. His focus spans AI and LLM security, application security, threat modeling, and secure development practices across cloud-native systems, along with the governance, risk, and compliance (GRC) work that keeps those products accountable and audit-ready."
     ],
-    expertise: ["AI & LLM Security", "Application Security", "Threat Modeling", "Secure SDLC"]
+    expertise: ["Product Security", "AI & LLM Security", "GRC & Compliance", "Threat Modeling"]
   },
   {
     id: "rohith",
     name: "Rohith",
-    role: "Purple Team Security Engineer",
+    role: "Purple Team Security Engineer / AI Security Engineer",
     initials: "R",
     bio: [
-      "Rohith runs purple team security, attacking defenses the way an adversary would and then working alongside defenders to close what he finds. He pairs adversary simulation and penetration testing with detection engineering and hardening, so every exploitable gap turns into a stronger detection and a fixed control."
+      "Rohith runs purple team security, attacking defenses the way an adversary would and then working alongside defenders to close what he finds. He pairs adversary simulation and penetration testing with detection engineering and hardening, and applies the same attack-and-defend approach to securing AI systems and models, so every exploitable gap turns into a stronger detection and a fixed control."
     ],
-    expertise: ["Purple Teaming", "Adversary Simulation", "Penetration Testing", "Detection Engineering"]
+    expertise: ["Purple Teaming", "AI Security", "Adversary Simulation", "Detection Engineering"]
   }
 ];
 
