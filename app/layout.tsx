@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@/components/analytics";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { OrganizationSchema, WebSiteSchema } from "@/components/structured-data";
@@ -16,8 +17,22 @@ const inter = Inter({
   axes: ["opsz"] // optical sizing: Inter Display cut at heading sizes
 });
 
+/* Site-ownership tags for Google Search Console and Bing Webmaster Tools.
+   Each is emitted only when its variable is set at build time, so an unset
+   variable leaves no empty tag behind. */
+const GSC = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+const BING = process.env.NEXT_PUBLIC_BING_VERIFICATION;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteSettings.siteUrl),
+  ...(GSC || BING
+    ? {
+        verification: {
+          ...(GSC ? { google: GSC } : {}),
+          ...(BING ? { other: { "msvalidate.01": BING } } : {})
+        }
+      }
+    : {}),
   title: {
     default: siteSettings.defaultTitle,
     template: `%s | ${siteSettings.brandName}`
@@ -54,6 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+        <Analytics />
         <OrganizationSchema />
         <WebSiteSchema />
         <a

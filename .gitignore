@@ -11,6 +11,9 @@ node_modules
 # env
 .env.local
 
+# IndexNow: what was last submitted (local state, not source)
+.indexnow-state.json
+
 # logs
 npm-debug.log*
 yarn-debug.log*

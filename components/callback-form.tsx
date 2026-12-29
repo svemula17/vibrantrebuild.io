@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { interestOptions, siteSettings } from "@/content/site-content";
 import { TrustCluster } from "@/components/trust-cluster";
+import { trackLead } from "@/lib/analytics";
 
 type Status = "idle" | "submitting" | "error";
 type FieldErrors = Partial<Record<string, string>>;
@@ -119,6 +120,7 @@ export function CallbackForm({ heading }: Props) {
       });
 
       if (res.ok) {
+        trackLead(data.interest);
         router.push("/thank-you/");
       } else {
         throw new Error("server");
