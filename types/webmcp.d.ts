@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- each interface below repeats
+   React's type parameter <T> so that it merges with React's own declaration;
+   the parameter is required for the merge and is not used in the additions. */
 /* WebMCP's declarative form attributes (Chrome origin trial). They turn an
    ordinary <form> into a tool an in-browser AI agent can discover and fill
    in, without any script. React passes them through to the DOM untouched;
