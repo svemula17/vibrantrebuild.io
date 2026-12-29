@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 import { siteSettings, withBasePath } from "@/content/site-content";
-import heroTeam from "@/assets/hero-team.jpg";
+// WebP: the same photo as assets/hero-team.jpg at a quarter of the bytes.
+// It is the largest image on the page and the one the browser paints first.
+import heroTeam from "@/assets/hero-team.webp";
 import { HeroCursor } from "@/components/home/hero-cursor";
 
 /* Split hero: copy on a ruled panel, the team photograph alongside it. The

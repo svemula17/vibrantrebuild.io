@@ -21,7 +21,7 @@ import {
   yearsInBusiness,
   withBasePath
 } from "@/content/site-content";
-import anniversary from "@/assets/anniversary.png";
+import anniversary from "@/assets/anniversary.webp";
 
 export const metadata: Metadata = pageMeta({
   title: "About Us: Founder-Led IT Services Since 2000",

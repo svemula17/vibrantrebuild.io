@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { YearsRail } from "@/components/home/years-rail";
 import { aboutFacts, foundedYear, withBasePath, yearsInBusiness } from "@/content/site-content";
-import anniversary from "@/assets/anniversary.png";
+import anniversary from "@/assets/anniversary.webp";
 
 /* Compact homepage About section, the full story lives on /about */
 export function AboutIntro() {
