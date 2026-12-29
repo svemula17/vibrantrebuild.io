@@ -115,31 +115,45 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                   questions: is this for me, what problem is it, how is it
                   done, what do I get, how does it run, what changes. */}
               {depth ? (
+                /* A section whose list is empty (nothing on record yet) is
+                   left out whole, heading included. */
                 <>
-                  <h3 className="mt-12 text-xl">Who this is for</h3>
-                  {depth.audience.map((para) => (
-                    <p key={para} className="mt-3 text-muted">{para}</p>
-                  ))}
+                  {depth.audience.length > 0 && (
+                    <>
+                      <h3 className="mt-12 text-xl">Who this is for</h3>
+                      {depth.audience.map((para) => (
+                        <p key={para} className="mt-3 text-muted">{para}</p>
+                      ))}
+                    </>
+                  )}
 
-                  <h3 className="mt-12 text-xl">The problem it solves</h3>
-                  {depth.problem.map((para) => (
-                    <p key={para} className="mt-3 text-muted">{para}</p>
-                  ))}
+                  {depth.problem.length > 0 && (
+                    <>
+                      <h3 className="mt-12 text-xl">The problem it solves</h3>
+                      {depth.problem.map((para) => (
+                        <p key={para} className="mt-3 text-muted">{para}</p>
+                      ))}
+                    </>
+                  )}
 
-                  <h3 className="mt-12 text-xl">How we deliver it</h3>
-                  <ol className="mt-5 space-y-6">
-                    {depth.steps.map((step, i) => (
-                      <li key={step.title} className="flex gap-4">
-                        <span aria-hidden="true" className="w-6 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-brand-700">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <div>
-                          <h4 className="text-base font-semibold leading-snug text-navy-700">{step.title}</h4>
-                          <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{step.body}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  {depth.steps.length > 0 && (
+                    <>
+                      <h3 className="mt-12 text-xl">How we deliver it</h3>
+                      <ol className="mt-5 space-y-6">
+                        {depth.steps.map((step, i) => (
+                          <li key={step.title} className="flex gap-4">
+                            <span aria-hidden="true" className="w-6 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-brand-700">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <h4 className="text-base font-semibold leading-snug text-navy-700">{step.title}</h4>
+                              <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{step.body}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </>
+                  )}
                 </>
               ) : (
                 outcomes
@@ -169,17 +183,25 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
 
               {depth && (
                 <>
-                  <h3 className="mt-12 text-xl">What you get</h3>
-                  <ul className="svc-list mt-5">
-                    {depth.deliverables.map((d) => (
-                      <li key={d}>{d}</li>
-                    ))}
-                  </ul>
+                  {depth.deliverables.length > 0 && (
+                    <>
+                      <h3 className="mt-12 text-xl">What you get</h3>
+                      <ul className="svc-list mt-5">
+                        {depth.deliverables.map((d) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
 
-                  <h3 className="mt-12 text-xl">How an engagement runs</h3>
-                  {depth.engagement.map((para) => (
-                    <p key={para} className="mt-3 text-muted">{para}</p>
-                  ))}
+                  {depth.engagement.length > 0 && (
+                    <>
+                      <h3 className="mt-12 text-xl">How an engagement runs</h3>
+                      {depth.engagement.map((para) => (
+                        <p key={para} className="mt-3 text-muted">{para}</p>
+                      ))}
+                    </>
+                  )}
 
                   {outcomes}
                 </>
@@ -192,7 +214,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 <>
                   <h3 className="mt-12 text-xl">Proof: client outcome</h3>
                   <div className="mt-5 max-w-md">
-                    <CaseStudyCard cs={proof} />
+                    <CaseStudyCard cs={proof} currentSlug={service.slug} />
                   </div>
                 </>
               )}

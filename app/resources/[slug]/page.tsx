@@ -115,8 +115,16 @@ function AuthorBox({ author }: { author?: Leader }) {
 
 /* The long-form part of a piece (content/resource-depth.ts): more sections
    after the existing text, then the questions a reader asks next. Renders
-   nothing for a piece that has none. */
-function Depth({ depth }: { depth?: ResourceDepth }) {
+   nothing for a piece that has none. `bodySize` is the paragraph size of
+   the layout it is added to: articles are set at 17px, guides at 16px. The
+   class is passed whole so Tailwind finds it in the source. */
+function Depth({
+  depth,
+  bodySize = "text-[17px]"
+}: {
+  depth?: ResourceDepth;
+  bodySize?: "text-[16px]" | "text-[17px]";
+}) {
   if (!depth) return null;
   return (
     <>
@@ -124,9 +132,9 @@ function Depth({ depth }: { depth?: ResourceDepth }) {
         <div key={section.heading}>
           <h2 className="text-2xl md:text-3xl">{section.heading}</h2>
           {section.body.map((para) => (
-            <p key={para} className="mt-4 text-[17px] leading-relaxed text-ink/80">{para}</p>
+            <p key={para} className={`mt-4 ${bodySize} leading-relaxed text-ink/80`}>{para}</p>
           ))}
-          {section.bullets && (
+          {section.bullets && section.bullets.length > 0 && (
             <ul className="svc-list mt-4">
               {section.bullets.map((b) => (
                 <li key={b}>{b}</li>
@@ -207,7 +215,7 @@ export default async function ResourceDetailPage({
                   )}
                 </div>
               ))}
-              <Depth depth={getResourceDepth(guide.slug)} />
+              <Depth depth={getResourceDepth(guide.slug)} bodySize="text-[16px]" />
               <AuthorBox author={author} />
             </article>
 

@@ -62,7 +62,7 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
             </p>
           ))}
 
-          {depth && (
+          {depth && depth.pressures.length > 0 && (
             <>
               <p className="eyebrow mt-14">Risks and regulations</p>
               <h2 className="mt-3 text-2xl">What shapes the work</h2>
@@ -107,7 +107,7 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
 
       <section className="section">
         <div className="container">
-          {depth && (
+          {depth && depth.fit.length > 0 && (
             <div className="mb-12 max-w-3xl">
               <p className="eyebrow">Services and products</p>
               <h2 className="mt-3 text-2xl">Where our services and products fit</h2>
