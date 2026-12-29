@@ -70,24 +70,24 @@ export default function ContactPage() {
               Whether you have a fully scoped project or an early idea you want pressure-tested, we&apos;ll match you with the right specialist.
             </p>
 
-            <dl className="mt-8 space-y-5">
-              <div className="flex items-start gap-4">
+            <ul className="mt-8 space-y-5">
+              <li className="flex items-start gap-4">
                 <span className="icon-tile h-10 w-10">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs uppercase tracking-[0.16em] text-muted">Call us</dt>
-                  <dd className="mt-1 text-navy-700 font-medium">
+                  <div className="text-xs uppercase tracking-[0.16em] text-muted">Call us</div>
+                  <div className="mt-1 text-navy-700 font-medium">
                     <a href={`tel:${siteSettings.phonePrimary}`} className="hover:text-brand-700">{siteSettings.phonePrimary}</a>
                     <span className="text-muted"> · </span>
                     <a href={`tel:${siteSettings.phoneSecondary}`} className="hover:text-brand-700">{siteSettings.phoneSecondary}</a>
-                  </dd>
+                  </div>
                 </div>
-              </div>
+              </li>
 
-              <div className="flex items-start gap-4">
+              <li className="flex items-start gap-4">
                 <span className="icon-tile h-10 w-10">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -95,14 +95,14 @@ export default function ContactPage() {
                   </svg>
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs uppercase tracking-[0.16em] text-muted">Email</dt>
-                  <dd className="mt-1 text-navy-700 font-medium">
+                  <div className="text-xs uppercase tracking-[0.16em] text-muted">Email</div>
+                  <div className="mt-1 text-navy-700 font-medium">
                     <a href={`mailto:${siteSettings.email}`} className="hover:text-brand-700">{siteSettings.email}</a>
-                  </dd>
+                  </div>
                 </div>
-              </div>
+              </li>
 
-              <div className="flex items-start gap-4">
+              <li className="flex items-start gap-4">
                 <span className="icon-tile h-10 w-10">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -110,11 +110,11 @@ export default function ContactPage() {
                   </svg>
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-xs uppercase tracking-[0.16em] text-muted">Headquarters</dt>
-                  <dd className="mt-1 text-navy-700 font-medium">{siteSettings.address}</dd>
+                  <div className="text-xs uppercase tracking-[0.16em] text-muted">Headquarters</div>
+                  <div className="mt-1 text-navy-700 font-medium">{siteSettings.address}</div>
                 </div>
-              </div>
-            </dl>
+              </li>
+            </ul>
 
             {/* Follow us */}
             <div className="mt-8">

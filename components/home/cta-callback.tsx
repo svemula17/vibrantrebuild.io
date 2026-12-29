@@ -43,35 +43,35 @@ export function CtaCallback() {
             </ul>
           </Reveal>
 
-          <dl className="mt-8 space-y-4 text-sm">
-            <div className="flex items-start gap-3">
+          <ul className="mt-8 space-y-4 text-sm">
+            <li className="flex items-start gap-3">
               <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPhone /></span>
               <div className="min-w-0">
-                <dt className="text-xs uppercase tracking-[0.16em] text-muted">Call us</dt>
-                <dd className="text-navy-700 font-medium">
+                <div className="text-xs uppercase tracking-[0.16em] text-muted">Call us</div>
+                <div className="text-navy-700 font-medium">
                   <a href={`tel:${siteSettings.phonePrimary}`}>{siteSettings.phonePrimary}</a>
                   <span className="text-muted"> · </span>
                   <a href={`tel:${siteSettings.phoneSecondary}`}>{siteSettings.phoneSecondary}</a>
-                </dd>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
+            </li>
+            <li className="flex items-start gap-3">
               <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconMail /></span>
               <div className="min-w-0">
-                <dt className="text-xs uppercase tracking-[0.16em] text-muted">Email</dt>
-                <dd className="text-navy-700 font-medium">
+                <div className="text-xs uppercase tracking-[0.16em] text-muted">Email</div>
+                <div className="text-navy-700 font-medium">
                   <a href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a>
-                </dd>
+                </div>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
+            </li>
+            <li className="flex items-start gap-3">
               <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky/10 text-brand-700"><IconPin /></span>
               <div className="min-w-0">
-                <dt className="text-xs uppercase tracking-[0.16em] text-muted">Headquarters</dt>
-                <dd className="text-navy-700 font-medium">{siteSettings.address}</dd>
+                <div className="text-xs uppercase tracking-[0.16em] text-muted">Headquarters</div>
+                <div className="text-navy-700 font-medium">{siteSettings.address}</div>
               </div>
-            </div>
-          </dl>
+            </li>
+          </ul>
         </div>
 
         <CallbackForm />

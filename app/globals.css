@@ -313,7 +313,9 @@
   display: flex; align-items: baseline; gap: 10px;
   padding-bottom: 12px; margin-bottom: 6px; border-bottom: 2px solid rgba(200, 64, 26, 0.25);
 }
-.fw-num { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #C8401A; }
+/* brand-700, not brand-600: at 12px on the soft band the lighter orange
+   measured 4.47:1, just under the 4.5:1 that small text needs. */
+.fw-num { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #A33315; }
 .fw-stage-label {
   font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #57534E;
 }

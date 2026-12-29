@@ -96,9 +96,10 @@ export function CaseStudyCard({
         </span>
         <Link
           href={`/services/${cs.slug}`}
-          className="text-xs font-semibold text-brand-700 inline-flex items-center gap-1 group-hover:gap-2 transition-all"
+          className="text-xs font-semibold text-brand-700 inline-flex min-h-[28px] items-center gap-1 group-hover:gap-2 transition-all"
         >
-          Learn more →
+          {/* Says where it goes; "Learn more" told a screen reader nothing. */}
+          See the service <span className="sr-only">: {cs.service}</span> →
         </Link>
       </div>
     </div>

@@ -123,11 +123,11 @@ export function Footer() {
 
         {/* Sitemap */}
         <div>
-          <h4
+          <p
             className="text-eyebrow uppercase text-white"
           >
             Sitemap
-          </h4>
+          </p>
           <div className="mt-2 mb-4 h-px w-8 bg-white/45" />
           <ul className="text-sm">
             {footerNav.map((n) => (
@@ -148,11 +148,11 @@ export function Footer() {
 
         {/* Services */}
         <div>
-          <h4
+          <p
             className="text-eyebrow uppercase text-white"
           >
             Services
-          </h4>
+          </p>
           <div className="mt-2 mb-4 h-px w-8 bg-white/45" />
           <ul className="text-sm">
             {footerServices.map((s) => (
@@ -181,11 +181,11 @@ export function Footer() {
 
         {/* Contact */}
         <div>
-          <h4
+          <p
             className="text-eyebrow uppercase text-white"
           >
             Contact Us
-          </h4>
+          </p>
           <div className="mt-2 mb-4 h-px w-8 bg-white/45" />
           <ul className="space-y-4 text-sm">
             {contactDetails.map((c) => (
