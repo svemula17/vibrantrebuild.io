@@ -33,8 +33,10 @@ function htmlFiles(dir) {
   return found;
 }
 
+/* The type attribute wherever it sits in the tag, in either kind of quote
+   (the same pattern as scripts/verify-build.mjs). */
 const blocksOf = (html) =>
-  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  [...html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 
 /** Every node in a parsed block: the block itself, @graph members, nested objects. */
 function* nodes(value, key = "") {
@@ -144,6 +146,11 @@ test("every indexable page but the home page has a breadcrumb trail ending at it
     items.forEach((it, i) => {
       if (it.position !== i + 1) failures.push(`${path}: position ${it.position} at index ${i}`);
       if (!it.name) failures.push(`${path}: unnamed crumb at ${i + 1}`);
+      /* a crumb is a link: it has to lead to a page of this build, and not
+         to one of the old addresses that only redirect */
+      if (!pages.some((p) => `${SITE}${p.path}` === it.item && !/http-equiv="refresh"/i.test(p.html))) {
+        failures.push(`${path}: crumb ${i + 1} points at ${it.item}, which is not a page in the build`);
+      }
     });
   }
   assert.deepEqual(failures, []);

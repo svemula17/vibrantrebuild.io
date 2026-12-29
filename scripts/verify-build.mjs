@@ -101,12 +101,14 @@ for (const url of urls) {
   if (canonicalTags.length > 1) fail(url, `has ${canonicalTags.length} canonical links, expected 1`);
 
   /* Every robots tag, and googlebot's own (what Next writes for
-     robots.googleBot). A directive is one comma-separated word, so
-     "max-image-preview:none" on an indexable page is not mistaken for "none". */
+     robots.googleBot). Directives are separated by commas or spaces. A
+     "name: value" rule is taken out first, so "max-image-preview:none" on
+     an indexable page is not mistaken for "none". */
   for (const tag of metas(html)) {
     if (!/^(robots|googlebot)$/i.test(attr(tag, "name") ?? "")) continue;
     const content = decode(attr(tag, "content") ?? "");
-    if (content.split(",").some((d) => /^(noindex|none)$/i.test(d.trim())))
+    const words = content.replace(/[\w-]+\s*:\s*[^,\s]+/g, " ").split(/[\s,;]+/);
+    if (words.some((d) => /^(noindex|none)$/i.test(d)))
       fail(url, `is in the sitemap but a ${attr(tag, "name")} tag says "${content}"`);
   }
 
