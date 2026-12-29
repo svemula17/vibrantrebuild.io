@@ -16,6 +16,8 @@ import { CaseStudyCard } from "@/components/case-study-card";
 import { pageMeta } from "@/lib/seo";
 import { formatDay, lastModified } from "@/lib/content-dates";
 import { industriesForService, industryLink, resourcesForService, servicesForService } from "@/content/related";
+import { getServiceDepth } from "@/content/service-depth";
+import { FaqList } from "@/components/faq-list";
 import { ServiceSchema } from "@/components/structured-data";
 import { SecurityProductSections } from "@/components/security-products";
 import { ServiceAccordion } from "@/components/service-accordion";
@@ -79,6 +81,23 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
   const relatedIndustries = industriesForService(service.slug).map(industryLink);
   const updated = lastModified(`/services/${service.slug}/`);
   const proof = getCaseStudyForService(service.slug);
+  /* The long-form copy (content/service-depth.ts). A service that has none
+     yet renders the short page exactly as before. */
+  const depth = getServiceDepth(service.slug);
+
+  const outcomes = (
+    <>
+      <h3 className="mt-12 text-xl">Outcomes you can expect</h3>
+      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        {service.outcomes.map((o, i) => (
+          <div key={o} className="svc-outcome rounded-2xl border border-line bg-white p-5 shadow-card">
+            <div className="text-sm font-semibold text-brand-700">{`0${i + 1}`}</div>
+            <p className="mt-2 text-sm text-ink/80 leading-relaxed">{o}</p>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 
   /* Item 14: on the cybersecurity page the products and the lifecycle are the
      argument, so they run first and the overview follows them. Every other
@@ -92,18 +111,39 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
               <h2 className="mt-3">What we deliver.</h2>
               <p className="mt-5 text-muted">{service.longDescription}</p>
 
-              <h3 className="mt-12 text-xl">Outcomes you can expect</h3>
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                {service.outcomes.map((o, i) => (
-                  <div
-                    key={o}
-                    className="svc-outcome rounded-2xl border border-line bg-white p-5 shadow-card"
-                  >
-                    <div className="text-sm font-semibold text-brand-700">{`0${i + 1}`}</div>
-                    <p className="mt-2 text-sm text-ink/80 leading-relaxed">{o}</p>
-                  </div>
-                ))}
-              </div>
+              {/* With the long-form copy, the page follows a buyer's order of
+                  questions: is this for me, what problem is it, how is it
+                  done, what do I get, how does it run, what changes. */}
+              {depth ? (
+                <>
+                  <h3 className="mt-12 text-xl">Who this is for</h3>
+                  {depth.audience.map((para) => (
+                    <p key={para} className="mt-3 text-muted">{para}</p>
+                  ))}
+
+                  <h3 className="mt-12 text-xl">The problem it solves</h3>
+                  {depth.problem.map((para) => (
+                    <p key={para} className="mt-3 text-muted">{para}</p>
+                  ))}
+
+                  <h3 className="mt-12 text-xl">How we deliver it</h3>
+                  <ol className="mt-5 space-y-6">
+                    {depth.steps.map((step, i) => (
+                      <li key={step.title} className="flex gap-4">
+                        <span aria-hidden="true" className="w-6 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-brand-700">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <div>
+                          <h4 className="text-base font-semibold leading-snug text-navy-700">{step.title}</h4>
+                          <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{step.body}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              ) : (
+                outcomes
+              )}
 
               <h3 className="mt-12 text-xl">What we do, specifically</h3>
               <ul className="svc-list mt-5">
@@ -127,6 +167,24 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 </div>
               )}
 
+              {depth && (
+                <>
+                  <h3 className="mt-12 text-xl">What you get</h3>
+                  <ul className="svc-list mt-5">
+                    {depth.deliverables.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ul>
+
+                  <h3 className="mt-12 text-xl">How an engagement runs</h3>
+                  {depth.engagement.map((para) => (
+                    <p key={para} className="mt-3 text-muted">{para}</p>
+                  ))}
+
+                  {outcomes}
+                </>
+              )}
+
               <h3 className="mt-12 text-xl">Best fit</h3>
               <p className="mt-3 text-muted">{service.bestFit}</p>
 
@@ -136,6 +194,13 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                   <div className="mt-5 max-w-md">
                     <CaseStudyCard cs={proof} />
                   </div>
+                </>
+              )}
+
+              {depth && depth.faqs.length > 0 && (
+                <>
+                  <h3 className="mt-12 text-xl">Questions buyers ask</h3>
+                  <FaqList items={depth.faqs} level={4} className="mt-5" />
                 </>
               )}
 

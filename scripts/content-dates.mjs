@@ -71,7 +71,18 @@ function blame(file) {
   const lines = readFileSync(file, "utf8").split("\n");
   const dates = [];
   let time = "0", tz = "+0000", uncommitted = false;
-  for (const row of git("blame", "--line-porcelain", "--", file).split("\n")) {
+  let rows;
+  try {
+    rows = git("blame", "--line-porcelain", "--", file).split("\n");
+  } catch {
+    /* A file git has never seen (new, not committed yet) cannot be blamed.
+       Every line of it is new, so every line is dated today, the same as an
+       uncommitted edit to a tracked file. */
+    const result = { lines, dates: lines.map(() => today) };
+    blamed.set(file, result);
+    return result;
+  }
+  for (const row of rows) {
     if (/^[0-9a-f]{40} /.test(row)) uncommitted = /^0{40} /.test(row);
     else if (row.startsWith("committer-time ")) time = row.slice(15);
     else if (row.startsWith("committer-tz ")) tz = row.slice(13);

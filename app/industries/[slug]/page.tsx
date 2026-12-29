@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
+import { FaqList } from "@/components/faq-list";
 import { getIndustryBySlug, industries } from "@/content/industries";
+import { getIndustryDepth } from "@/content/industry-depth";
 import { productForIndustry, servicesForIndustry } from "@/content/related";
 import { articleFor } from "@/content/site-content";
 import { formatDay, lastModified } from "@/lib/content-dates";
@@ -34,6 +36,9 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
   const related = servicesForIndustry(ind.slug);
   const product = productForIndustry(ind.slug);
   const updated = lastModified(`/industries/${ind.slug}/`);
+  /* The long-form copy (content/industry-depth.ts). An industry that has
+     none yet renders the short page exactly as before. */
+  const depth = getIndustryDepth(ind.slug);
 
   return (
     <>
@@ -56,6 +61,21 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
               {p}
             </p>
           ))}
+
+          {depth && (
+            <>
+              <p className="eyebrow mt-14">Risks and regulations</p>
+              <h2 className="mt-3 text-2xl">What shapes the work</h2>
+              <div className="mt-2">
+                {depth.pressures.map((item) => (
+                  <div key={item.title} className="mt-7">
+                    <h3 className="text-lg font-semibold text-navy-700">{item.title}</h3>
+                    <p className="mt-2 text-muted leading-relaxed [text-wrap:pretty]">{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -87,6 +107,16 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
 
       <section className="section">
         <div className="container">
+          {depth && (
+            <div className="mb-12 max-w-3xl">
+              <p className="eyebrow">Services and products</p>
+              <h2 className="mt-3 text-2xl">Where our services and products fit</h2>
+              {depth.fit.map((para) => (
+                <p key={para} className="mt-4 text-muted leading-relaxed [text-wrap:pretty]">{para}</p>
+              ))}
+            </div>
+          )}
+
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
               <p className="eyebrow">Typical stack</p>
@@ -125,6 +155,14 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
               </p>
             </div>
           </div>
+
+          {depth && depth.faqs.length > 0 && (
+            <div className="mt-14 max-w-3xl">
+              <p className="eyebrow">Questions buyers ask</p>
+              <h2 className="mt-3 text-2xl">{ind.title}: common questions</h2>
+              <FaqList items={depth.faqs} level={3} className="mt-6" />
+            </div>
+          )}
 
           <div className="mt-12 rounded-2xl border-l-4 border-brand-600 bg-neutral-100 p-7">
             <p className="text-sm font-semibold text-navy-700">Best fit</p>

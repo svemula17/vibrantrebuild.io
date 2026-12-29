@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FaqList } from "@/components/faq-list";
 import { PageHero } from "@/components/page-hero";
 import { ArticleSchema } from "@/components/structured-data";
 import { servicesForResource } from "@/content/related";
+import { getResourceDepth, type ResourceDepth } from "@/content/resource-depth";
 import {
   getInsightBySlug,
   getLeaderById,
@@ -111,6 +113,38 @@ function AuthorBox({ author }: { author?: Leader }) {
   );
 }
 
+/* The long-form part of a piece (content/resource-depth.ts): more sections
+   after the existing text, then the questions a reader asks next. Renders
+   nothing for a piece that has none. */
+function Depth({ depth }: { depth?: ResourceDepth }) {
+  if (!depth) return null;
+  return (
+    <>
+      {depth.sections.map((section) => (
+        <div key={section.heading}>
+          <h2 className="text-2xl md:text-3xl">{section.heading}</h2>
+          {section.body.map((para) => (
+            <p key={para} className="mt-4 text-[17px] leading-relaxed text-ink/80">{para}</p>
+          ))}
+          {section.bullets && (
+            <ul className="svc-list mt-4">
+              {section.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+      {depth.faqs.length > 0 && (
+        <div>
+          <h2 className="text-2xl md:text-3xl">Questions readers ask</h2>
+          <FaqList items={depth.faqs} level={3} className="mt-5" />
+        </div>
+      )}
+    </>
+  );
+}
+
 export default async function ResourceDetailPage({
   params
 }: {
@@ -173,6 +207,7 @@ export default async function ResourceDetailPage({
                   )}
                 </div>
               ))}
+              <Depth depth={getResourceDepth(guide.slug)} />
               <AuthorBox author={author} />
             </article>
 
@@ -225,6 +260,7 @@ export default async function ResourceDetailPage({
   /* The exact day when it is on record, otherwise the month the piece is
      dated to, which is all the content file knows. */
   const published = article.published ?? monthToIso(article.date);
+  const depth = getResourceDepth(article.slug);
 
   return (
     <>
@@ -261,6 +297,11 @@ export default async function ResourceDetailPage({
                 {para}
               </p>
             ))}
+            {depth && (
+              <div className="space-y-10 pt-6">
+                <Depth depth={depth} />
+              </div>
+            )}
           </article>
 
           <AuthorBox author={author} />
