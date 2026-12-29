@@ -9,8 +9,8 @@
  *   - exactly one <h1>
  *   - a <title> and a meta description, each unique across the site and
  *     within the length a search result shows
- *   - a canonical link that points at the page itself
- *   - no "noindex"
+ *   - one canonical link, and it points at the page itself
+ *   - no "noindex" or "none" in any robots or googlebot tag
  *   - every JSON-LD block parses and has an @type
  *   - og:image and twitter:image point at a file that is in the build
  * And for the site: the 404 page says noindex, robots.txt names the sitemap.
@@ -94,14 +94,24 @@ for (const url of urls) {
     descriptions.set(description, url);
   }
 
-  const canonicalTag = (html.match(/<link\b[^>]*\brel="canonical"[^>]*>/) || [])[0];
-  const canonical = canonicalTag ? decode(attr(canonicalTag, "href") ?? "") : "";
+  /* All of them, not the first: a second, conflicting tag is the fault. */
+  const canonicalTags = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/g) || [];
+  const canonical = canonicalTags.length ? decode(attr(canonicalTags[0], "href") ?? "") : "";
   if (canonical !== url) fail(url, `canonical is "${canonical}", expected the page's own URL`);
+  if (canonicalTags.length > 1) fail(url, `has ${canonicalTags.length} canonical links, expected 1`);
 
-  const robots = metaContent(html, "name", "robots") ?? "";
-  if (/noindex/i.test(robots)) fail(url, `is in the sitemap but says "${robots}"`);
+  /* Every robots tag, and googlebot's own (what Next writes for
+     robots.googleBot). A directive is one comma-separated word, so
+     "max-image-preview:none" on an indexable page is not mistaken for "none". */
+  for (const tag of metas(html)) {
+    if (!/^(robots|googlebot)$/i.test(attr(tag, "name") ?? "")) continue;
+    const content = decode(attr(tag, "content") ?? "");
+    if (content.split(",").some((d) => /^(noindex|none)$/i.test(d.trim())))
+      fail(url, `is in the sitemap but a ${attr(tag, "name")} tag says "${content}"`);
+  }
 
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  /* The type attribute wherever it sits in the tag, in either kind of quote. */
+  const blocks = [...html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)];
   if (!blocks.length) fail(url, "has no JSON-LD");
   for (const [, raw] of blocks) {
     try {

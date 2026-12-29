@@ -8,7 +8,9 @@ import { FlatCompat } from "@eslint/eslintrc";
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
 const config = [
-  { ignores: [".next/**", "out/**", "node_modules/**", "next-env.d.ts", "public/**"] },
+  /* Flat config does not read .gitignore, so the build copies it names are
+     repeated here: linting minified output reports hundreds of errors. */
+  { ignores: [".next/**", "out/**", "dist/**", "vibrantinc-site/**", "node_modules/**", "next-env.d.ts", "public/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript")
 ];
 

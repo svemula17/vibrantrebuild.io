@@ -65,12 +65,6 @@ function problems(block) {
   return found;
 }
 
-const typesIn = (blocks) => {
-  const types = new Set();
-  for (const b of blocks) for (const { node } of nodes(b)) for (const t of [].concat(node["@type"] ?? [])) types.add(t);
-  return types;
-};
-
 /* Types of the blocks themselves (and of each member of an @graph), not of
    what is nested inside them. The site-wide Organization block nests a
    Service (its offer catalogue), so "does this page have a Service?" has to
@@ -124,8 +118,13 @@ test("every JSON-LD block parses, has @type, and uses absolute URLs", () => {
 test("every indexable page carries the organization and the site", () => {
   const failures = [];
   for (const { path, html } of indexable) {
-    const types = typesIn(blocksOf(html).map((b) => JSON.parse(b)));
-    for (const t of ["ProfessionalService", "WebSite"]) if (!types.has(t)) failures.push(`${path}: no ${t}`);
+    /* A block of the page's own, with a name. /team/ also has a nameless
+       node of the organization's type inside its graph (it only adds the
+       founder), which must not be able to stand in for the real block. */
+    const blocks = blocksOf(html).map((b) => JSON.parse(b));
+    for (const t of ["ProfessionalService", "WebSite"]) {
+      if (!blocks.some((b) => [].concat(b["@type"] ?? []).includes(t) && b.name)) failures.push(`${path}: no ${t}`);
+    }
   }
   assert.deepEqual(failures, []);
 });

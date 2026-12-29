@@ -134,10 +134,12 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
   # Files with a content hash in their name never change at the same URL:
-  # everything Next builds under /_next/static/, and the product diagrams
-  # under /media/diagrams/ (each is named with the start of its own SHA-256).
-  # Cache those for a year. <If> is applied after <FilesMatch>, so this wins for them.
-  <If "%{REQUEST_URI} =~ m#^/(_next/static|media/diagrams)/#">
+  # everything Next builds under /_next/static/, and a product diagram under
+  # /media/diagrams/ whose name ends in eight hex digits (the start of its own
+  # SHA-256) before .webp. Cache those for a year. A diagram saved without
+  # the hash keeps the one-day rule above, so replacing it still shows.
+  # <If> is applied after <FilesMatch>, so this wins for the files it matches.
+  <If "%{REQUEST_URI} =~ m#^/(_next/static/|media/diagrams/[^/]+\\.[0-9a-f]{8}\\.webp$)#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
 
