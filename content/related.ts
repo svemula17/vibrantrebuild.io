@@ -166,7 +166,7 @@ export function resourcesForService(slug: string): RelatedResource[] {
   });
 }
 
-export function servicesForService(slug: string, count = 4): ServiceCard[] {
+export function servicesForService(slug: string, count = 5): ServiceCard[] {
   const curated = serviceServices[slug];
   if (curated) return services(curated).slice(0, count);
   const self = getServiceBySlug(slug);

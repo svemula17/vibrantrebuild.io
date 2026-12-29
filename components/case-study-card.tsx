@@ -98,8 +98,13 @@ export function CaseStudyCard({
           href={`/services/${cs.slug}`}
           className="text-xs font-semibold text-brand-700 inline-flex min-h-[28px] items-center gap-1 group-hover:gap-2 transition-all"
         >
-          {/* Says where it goes; "Learn more" told a screen reader nothing. */}
-          See the service <span className="sr-only">: {cs.service}</span> →
+          {/* One text run, so the hover gap does not change its width. The
+              visible words are short on purpose (the service name beside
+              the link must not wrap on a phone); the hidden ones give a
+              screen reader and a crawler the destination. */}
+          <span>
+            Learn more<span className="sr-only"> about {cs.service}</span> →
+          </span>
         </Link>
       </div>
     </div>

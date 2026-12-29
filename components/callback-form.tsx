@@ -25,6 +25,10 @@ const RULES: Record<string, (v: string) => string | undefined> = {
 };
 const FIELD_ORDER = ["firstName", "lastName", "email", "phone"];
 
+/* The least time, in milliseconds, between the form appearing and a
+   submission we accept. See readyAt below. */
+const MIN_FILL_MS = 2000;
+
 type Props = { heading?: string; showRequiredNote?: boolean };
 
 export function CallbackForm({ heading }: Props) {
@@ -35,11 +39,16 @@ export function CallbackForm({ heading }: Props) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [interest, setInterest] = useState("");
   const honeypot = useRef<HTMLInputElement>(null);
+  /* When the form became usable. A script that fills the form's fields and
+     submits does it within moments of the page loading; nobody types a
+     name, an email address and a phone number in under two seconds. */
+  const readyAt = useRef(0);
 
   /* Preselect the interest from ?interest= (service pages + calculator link
      here with it). window.location instead of useSearchParams, the latter
      forces a Suspense boundary under static export. */
   useEffect(() => {
+    readyAt.current = performance.now();
     const q = new URLSearchParams(window.location.search).get("interest");
     if (q && interestOptions.includes(q)) setInterest(q);
   }, []);
@@ -60,8 +69,19 @@ export function CallbackForm({ heading }: Props) {
     const fd = new FormData(form);
 
     // Honeypot: if the hidden "website" field (rendered outside the form,
-    // below) has been filled in, drop the submission without a word.
+    // below) has been filled in, drop the submission without a word. It
+    // catches scripts that type into every input on the page.
     if (honeypot.current?.value) return;
+
+    // The honeypot is outside the form, so a script that fills only the
+    // form's own fields never touches it. Those are caught by speed
+    // instead. A person who somehow trips this is asked to press the
+    // button again, which then works.
+    if (performance.now() - readyAt.current < MIN_FILL_MS) {
+      setStatus("error");
+      setMessage("That was too quick for us to accept. Please press the button again.");
+      return;
+    }
 
     const data: Record<string, string> = {
       firstName: String(fd.get("firstName") ?? ""),
