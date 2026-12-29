@@ -1,9 +1,0 @@
-# Commits that touched lines of page copy without changing what they say.
-# scripts/content-dates.mjs looks through them when it dates a page, and
-# GitHub's blame view honours this file too. Use full 40-character hashes.
-# If the history is rewritten (a squash merge, a rebase), update the hash.
-
-# Phase 3: moved the related-links lists into content/related.ts. In
-# content/industries.ts that removed a field from every industry, and with it
-# the comma that ended the line above (bestFit). No industry's words changed.
-f443367202ccada9f491d3050f5573ce0e8608d7

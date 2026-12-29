@@ -3,10 +3,18 @@
  * api.indexnow.org which pages changed, so they recrawl them without waiting
  * to rediscover the sitemap. Google does not use IndexNow.
  *
- *   npm run indexnow                 submit the pages that changed since the
- *                                    last successful submission
- *   npm run indexnow -- --all        submit every page in the sitemap
- *   npm run indexnow -- --dry-run    print what would be sent; contacts nobody
+ *   npm run indexnow                   print what would be sent; contacts
+ *                                      nobody
+ *   npm run indexnow:submit            submit the pages that changed since
+ *                                      the last successful submission
+ *   npm run indexnow:submit -- --all   submit every page in the sitemap
+ *
+ * Sending has to be asked for by name: the script sends only when it is
+ * given --submit, which is what the indexnow:submit script passes. Run any
+ * other way it prints what it would send and stops. That includes a flag
+ * npm kept for itself (npm does this to any flag typed without the "--"
+ * separator) and a flag this script does not know, so a slip of the
+ * keyboard cannot submit by accident.
  *
  * Run it after a deploy, never before: it reads out/sitemap.xml (the build
  * that was just uploaded), and the engines fetch the key file from the live
@@ -53,16 +61,24 @@ if (args.has("--write-key")) {
   process.exit(0);
 }
 
-/* A flag this script does not know stops it. Otherwise a typo ("--dryrun")
-   would be ignored and the run would submit for real. `npm run indexnow
-   --dry-run`, without the extra "--", is npm's own flag: npm keeps it and
-   passes nothing on, but it does set npm_config_dry_run, so honour that. */
-const unknown = [...args].filter((a) => !["--write-key", "--all", "--dry-run"].includes(a));
+/* A flag this script does not know stops it, so a typo is never read as
+   "no flag". */
+const unknown = [...args].filter((a) => !["--write-key", "--submit", "--all", "--dry-run"].includes(a));
 if (unknown.length) {
-  console.error(`indexnow: unknown argument ${unknown.join(" ")} (use --all or --dry-run)`);
+  console.error(`indexnow: unknown argument ${unknown.join(" ")} (use --submit, --all or --dry-run). Nothing was sent.`);
   process.exit(1);
 }
-const dryRun = args.has("--dry-run") || process.env.npm_config_dry_run === "true";
+/* `npm run indexnow:submit --dry-run`, without "--", never reaches this
+   script: npm keeps the flag and records it in the environment instead. Its
+   own spelling is honoured; a near miss ("--dryrun") stops the run. */
+const npmFlag = (name) => process.env[`npm_config_${name}`] === "true";
+const stray = Object.keys(process.env).find((k) => /^npm_config_.*dry/i.test(k) && k.toLowerCase() !== "npm_config_dry_run");
+if (stray) {
+  console.error(`indexnow: npm was given a flag this script does not know (--${stray.slice(11).replace(/_/g, "-")}). Nothing was sent.`);
+  process.exit(1);
+}
+const all = args.has("--all") || npmFlag("all");
+const dryRun = !args.has("--submit") || args.has("--dry-run") || npmFlag("dry_run");
 if (!validKey && !dryRun) {
   console.error("indexnow: set INDEXNOW_KEY (8 to 128 letters, digits or dashes) and rebuild before running this.");
   process.exit(1);
@@ -83,7 +99,7 @@ for (const [, block] of readFileSync(SITEMAP, "utf8").matchAll(/<url>([\s\S]*?)<
 let submitted = {};
 try { submitted = JSON.parse(readFileSync(STATE, "utf8")); } catch {}
 
-const changed = [...pages].filter(([url, lastmod]) => args.has("--all") || submitted[url] !== lastmod).map(([url]) => url);
+const changed = [...pages].filter(([url, lastmod]) => all || submitted[url] !== lastmod).map(([url]) => url);
 
 if (!changed.length) {
   console.log(`indexnow: nothing changed since the last submission (${pages.size} pages in the sitemap).`);
@@ -96,6 +112,7 @@ const body = { host: HOST, key: key || "<INDEXNOW_KEY>", keyLocation, urlList: c
 if (dryRun) {
   console.log(`indexnow (dry run): would POST ${changed.length} of ${pages.size} URLs to ${ENDPOINT}`);
   console.log(JSON.stringify(body, null, 2));
+  console.log("indexnow: nothing was sent. To send, after a deploy: npm run indexnow:submit");
   process.exit(0);
 }
 
