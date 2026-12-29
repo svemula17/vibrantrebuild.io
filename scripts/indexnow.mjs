@@ -11,10 +11,11 @@
  *
  * Sending has to be asked for by name: the script sends only when it is
  * given --submit, which is what the indexnow:submit script passes. Run any
- * other way it prints what it would send and stops. That includes a flag
- * npm kept for itself (npm does this to any flag typed without the "--"
- * separator) and a flag this script does not know, so a slip of the
- * keyboard cannot submit by accident.
+ * other way it prints what it would send and stops. A flag this script
+ * does not know stops it. So does a flag npm kept for itself that looks like
+ * a mistyped --dry-run (npm keeps any flag typed without the "--"
+ * separator). To see what would be sent, use `npm run indexnow`, which
+ * cannot send, in preference to a flag on the command that can.
  *
  * Run it after a deploy, never before: it reads out/sitemap.xml (the build
  * that was just uploaded), and the engines fetch the key file from the live
@@ -70,9 +71,25 @@ if (unknown.length) {
 }
 /* `npm run indexnow:submit --dry-run`, without "--", never reaches this
    script: npm keeps the flag and records it in the environment instead. Its
-   own spelling is honoured; a near miss ("--dryrun") stops the run. */
+   own spelling is honoured. A near miss stops the run: a name with "dry" in
+   it ("--dryrun"), or one within two slips of the keyboard of "dry-run"
+   ("--dy-run", "--try-run"). None of npm's own settings is that close. */
 const npmFlag = (name) => process.env[`npm_config_${name}`] === "true";
-const stray = Object.keys(process.env).find((k) => /^npm_config_.*dry/i.test(k) && k.toLowerCase() !== "npm_config_dry_run");
+const slips = (a, b) => {
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return m[a.length][b.length];
+};
+const stray = Object.keys(process.env).find((k) => {
+  if (!/^npm_config_/i.test(k) || k.toLowerCase() === "npm_config_dry_run") return false;
+  const name = k.slice(11).toLowerCase().replace(/_/g, "");
+  return name.includes("dry") || slips(name, "dryrun") <= 2;
+});
 if (stray) {
   console.error(`indexnow: npm was given a flag this script does not know (--${stray.slice(11).replace(/_/g, "-")}). Nothing was sent.`);
   process.exit(1);
