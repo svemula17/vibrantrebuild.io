@@ -123,6 +123,10 @@ export function Hero() {
           src={heroTeam}
           alt="The Vibrant team in Princeton, New Jersey"
           priority
+          /* `priority` preloads the photo; this also tells the browser to
+             fetch it ahead of the other images, since it is the largest
+             thing in the first screen. */
+          fetchPriority="high"
           sizes="(min-width: 900px) 46vw, 100vw"
         />
       </div>
