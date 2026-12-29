@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     absoluteTitle: true,
     description: seo.description,
     path: productHref(slug),
+    image: `${productHref(slug)}/opengraph-image`,
     keywords: seo.keywords
   });
 }

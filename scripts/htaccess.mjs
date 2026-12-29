@@ -54,6 +54,16 @@ ErrorDocument 404 /404.html
   </FilesMatch>
 </IfModule>
 
+# Per-page social preview images are exported as files named
+# "opengraph-image", with no extension, so Apache cannot tell what they are.
+# They are PNGs. Not content-hashed, so they are cached for a day, not a year.
+<FilesMatch "^(opengraph|twitter)-image$">
+  ForceType image/png
+  <IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=86400"
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_deflate.c>
   # Apache 2.4 maps .js to text/javascript, not application/javascript, so the
   # old list compressed no JavaScript at all. Both are listed deliberately.

@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: service.seoTitle ?? service.title,
     description: service.metaDescription ?? service.summary,
     path: `/services/${slug}`,
+    image: `/services/${slug}/opengraph-image`,
     keywords:
       slug === "cybersecurity"
         ? [

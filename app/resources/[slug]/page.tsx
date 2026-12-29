@@ -34,7 +34,8 @@ export async function generateMetadata({
     return pageMeta({
       title: guide.seoTitle ?? guide.title,
       description: guide.description,
-      path: `/resources/${slug}`
+      path: `/resources/${slug}`,
+      image: `/resources/${slug}/opengraph-image`
     });
   }
   const post = getInsightBySlug(slug);
@@ -42,7 +43,8 @@ export async function generateMetadata({
     return pageMeta({
       title: post.seoTitle ?? post.title,
       description: post.summary,
-      path: `/resources/${slug}`
+      path: `/resources/${slug}`,
+      image: `/resources/${slug}/opengraph-image`
     });
   }
   return {};
@@ -133,7 +135,7 @@ export default async function ResourceDetailPage({
           path={`/resources/${guide.slug}/`}
           headline={guide.title}
           description={guide.description}
-          image="/og-image.png"
+          image={`/resources/${guide.slug}/opengraph-image`}
           published={guide.published}
           modified={updated}
           author={author}
@@ -231,7 +233,7 @@ export default async function ResourceDetailPage({
         path={`/resources/${article.slug}/`}
         headline={article.title}
         description={article.summary}
-        image="/og-image.png"
+        image={`/resources/${article.slug}/opengraph-image`}
         published={article.published}
         modified={updated}
         author={author}

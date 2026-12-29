@@ -15,6 +15,10 @@ type PageMetaInput = {
   /** Meta keywords. Optional, short and true: search engines give the tag
       little or no weight, so it is never a place to pile words up. */
   keywords?: string[];
+  /** Path of this page's own social preview image, where its segment has an
+      opengraph-image.tsx ("/services/managed-it/opengraph-image"). Without
+      it the page uses the site-wide /og-image.png. */
+  image?: string;
 };
 
 const OG_IMAGE = {
@@ -30,11 +34,12 @@ const OG_IMAGE = {
    og:url resolve against metadataBase (layout).
    NOTE: metadataBase is siteUrl without any basePath — correct for the custom
    domain; absorb a sub-path into siteSettings.siteUrl if that ever changes. */
-export function pageMeta({ title, description, path, absoluteTitle, keywords }: PageMetaInput): Metadata {
+export function pageMeta({ title, description, path, absoluteTitle, keywords, image }: PageMetaInput): Metadata {
   // trailingSlash: true — the canonical must match the served URL form exactly.
   const canonical = path === "/" ? "/" : `${path.replace(/\/+$/, "")}/`;
   // title.template only applies to <title>; social titles are composed manually.
   const socialTitle = absoluteTitle ? title : `${title} | ${siteSettings.brandName}`;
+  const card = image ? { url: image, width: 1200, height: 630, alt: socialTitle, type: "image/png" } : OG_IMAGE;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -47,13 +52,13 @@ export function pageMeta({ title, description, path, absoluteTitle, keywords }: 
       siteName: siteSettings.brandName,
       locale: "en_US",
       type: "website",
-      images: [OG_IMAGE]
+      images: [card]
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: [OG_IMAGE.url]
+      images: [card.url]
     }
   };
 }

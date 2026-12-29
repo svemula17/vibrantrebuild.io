@@ -18,7 +18,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const ind = getIndustryBySlug(slug);
   if (!ind) return { title: "Industry not found" };
-  return pageMeta({ title: ind.seoTitle ?? ind.title, description: ind.metaDescription, path: `/industries/${slug}` });
+  return pageMeta({
+    title: ind.seoTitle ?? ind.title,
+    description: ind.metaDescription,
+    path: `/industries/${slug}`,
+    image: `/industries/${slug}/opengraph-image`
+  });
 }
 
 export default async function IndustryDetailPage({ params }: { params: Promise<Params> }) {
