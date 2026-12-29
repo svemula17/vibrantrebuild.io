@@ -6,8 +6,6 @@ import { PageHero } from "@/components/page-hero";
 import {
   articleFor,
   getCaseStudyForService,
-  getRelatedResourcesForService,
-  getRelatedServices,
   getServiceBySlug,
   serviceCards,
   serviceInterestMap,
@@ -16,6 +14,8 @@ import {
 } from "@/content/site-content";
 import { CaseStudyCard } from "@/components/case-study-card";
 import { pageMeta } from "@/lib/seo";
+import { formatDay, lastModified } from "@/lib/content-dates";
+import { industriesForService, industryLink, resourcesForService, servicesForService } from "@/content/related";
 import { ServiceSchema } from "@/components/structured-data";
 import { SecurityProductSections } from "@/components/security-products";
 import { ServiceAccordion } from "@/components/service-accordion";
@@ -73,8 +73,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
   if (!service) notFound();
 
   const others = serviceCards.filter((s) => s.slug !== service.slug).slice(0, 3);
-  const relatedResources = getRelatedResourcesForService(service.slug);
-  const relatedServices = getRelatedServices(service.slug);
+  const relatedResources = resourcesForService(service.slug);
+  const relatedServices = servicesForService(service.slug);
+  const relatedIndustries = industriesForService(service.slug).map(industryLink);
+  const updated = lastModified(`/services/${service.slug}/`);
   const proof = getCaseStudyForService(service.slug);
 
   /* Item 14: on the cybersecurity page the products and the lifecycle are the
@@ -207,6 +209,27 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 ))}
               </ul>
             </div>
+
+            {relatedIndustries.length > 0 && (
+              <div className="svc-related mt-8">
+                <p className="eyebrow">Industries we do this for</p>
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  {relatedIndustries.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="text-navy-700 font-medium hover:text-brand-700">
+                        {link.text}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {updated && (
+              <p className="mt-8 text-xs text-muted">
+                Last updated <time dateTime={updated}>{formatDay(updated)}</time>
+              </p>
+            )}
           </div>
         </section>
   );
@@ -311,7 +334,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 <h3 className="mt-4 text-base font-semibold text-navy-700">{o.title}</h3>
                 <p className="mt-2 text-sm text-muted leading-relaxed">{o.summary}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 group-hover:gap-2.5 transition-all">
-                  Learn more →
+                  See what&apos;s included →
                 </span>
               </Link>
             ))}

@@ -1780,7 +1780,6 @@ export type ResourceGuide = {
   seoTitle?: string;
   description: string;
   readTime: string;
-  relatedServices: string[]; // service slugs for the sidebar
   sections: ResourceSection[];
   /** id of the leader (see `leadership`) who wrote or reviewed the piece.
       Unset = no byline; the page credits Vibrant Inc. Never guess one. */
@@ -1805,7 +1804,6 @@ export const resourceGuides: ResourceGuide[] = [
     description:
       "Greenfield, brownfield, or selective data transition? A practical walkthrough of the three S/4HANA migration paths, phases, and the pitfalls that blow budgets.",
     readTime: "9 min read",
-    relatedServices: ["sap-solutions", "sap-solutions", "sap-solutions"],
     sections: [
       {
         heading: "Choosing your migration path",
@@ -1852,7 +1850,6 @@ export const resourceGuides: ResourceGuide[] = [
     description:
       "20 checkpoints across data, talent, infrastructure, and governance to score your organization before the first AI dollar is spent.",
     readTime: "6 min read",
-    relatedServices: ["ai-readiness", "data-analytics", "ai-readiness"],
     sections: [
       {
         heading: "Data foundation",
@@ -1908,7 +1905,6 @@ export const resourceGuides: ResourceGuide[] = [
     description:
       "An ERP modernization roadmap you can defend to the board: assess, rationalize, sequence, execute, measure. A sequenced plan for moving off legacy ERP.",
     readTime: "8 min read",
-    relatedServices: ["erp-optimization", "sap-solutions", "managed-it"],
     sections: [
       {
         heading: "Assess the estate",
@@ -1954,7 +1950,6 @@ export const resourceGuides: ResourceGuide[] = [
     description:
       "What to verify before, during, and after a production cloud migration: landing zones, security, migration waves, cutover, and the first 90 days of FinOps.",
     readTime: "7 min read",
-    relatedServices: ["cloud-modernization", "managed-it", "cybersecurity"],
     sections: [
       {
         heading: "Before you migrate",
@@ -2016,7 +2011,6 @@ export const resourceGuides: ResourceGuide[] = [
     description:
       "A seven-phase agile framework that keeps ERP, cloud, and AI programs on time and on budget without disrupting operations.",
     readTime: "5 min read",
-    relatedServices: ["erp-optimization", "cloud-modernization", "ai-readiness"],
     sections: [
       {
         heading: "Why enterprise programs fail",
@@ -2058,7 +2052,6 @@ export type Insight = {
   tag: string;
   summary: string;
   body: string[];
-  relatedServices: string[]; // service slugs, "Put this into practice" links
   /** id of the leader (see `leadership`) who wrote or reviewed the piece.
       Unset = no byline; the page credits Vibrant Inc. Never guess one. */
   authorId?: string;
@@ -2085,7 +2078,6 @@ export const insights: Insight[] = [
   {
     slug: "five-signs-your-erp-is-costing-too-much",
     seoTitle: "Five Signs Your ERP Costs Too Much",
-    relatedServices: ["erp-optimization", "sap-solutions", "managed-it"],
     title: "Five Signs Your ERP Is Costing More Than It Should",
     date: "July 2026",
     tag: "ERP",
@@ -2101,7 +2093,6 @@ export const insights: Insight[] = [
   {
     slug: "genai-start-with-the-workflow",
     seoTitle: "Enterprise GenAI: Start with the Workflow",
-    relatedServices: ["ai-readiness", "ai-readiness"],
     title: "GenAI in the Enterprise: Start with the Workflow, Not the Model",
     date: "June 2026",
     tag: "AI",
@@ -2116,7 +2107,6 @@ export const insights: Insight[] = [
   },
   {
     slug: "zero-trust-is-a-roadmap",
-    relatedServices: ["cybersecurity", "cybersecurity"],
     title: "Zero Trust Is a Roadmap, Not a Product",
     date: "May 2026",
     tag: "Security",
@@ -2132,7 +2122,6 @@ export const insights: Insight[] = [
   {
     slug: "clean-core-discipline",
     seoTitle: "SAP Clean Core: Upgrade in Weeks, Not Quarters",
-    relatedServices: ["sap-solutions", "sap-solutions"],
     title: "Clean Core: The Discipline That Makes S/4HANA Upgrades Cheap",
     date: "April 2026",
     tag: "SAP",
@@ -2153,109 +2142,6 @@ export function getResourceGuideBySlug(slug: string) {
 
 export function getInsightBySlug(slug: string) {
   return insights.find((insight) => insight.slug === slug);
-}
-
-/* ── Internal-linking maps ─────────────────────────────────────────────── */
-
-export type RelatedResourceRef = { slug: string; type: "guide" | "insight" | "tool" };
-
-/* Which guides/articles/tools each service page should surface. The "tool"
-   type resolves to the S/4HANA cost calculator. */
-export const serviceRelatedResources: Record<string, RelatedResourceRef[]> = {
-  "erp-optimization": [
-    { slug: "erp-modernization-roadmap", type: "guide" },
-    { slug: "five-signs-your-erp-is-costing-too-much", type: "insight" }
-  ],
-  "sap-solutions": [
-    { slug: "sap-s4hana-migration-guide", type: "guide" },
-    { slug: "sap-cost-calculator", type: "tool" }
-  ],
-  "cybersecurity": [
-    { slug: "zero-trust-is-a-roadmap", type: "insight" },
-    { slug: "vibrant-method-white-paper", type: "guide" }
-  ],
-  "cloud-modernization": [
-    { slug: "cloud-migration-checklist", type: "guide" }
-  ],
-  "ai-readiness": [
-    { slug: "ai-readiness-checklist", type: "guide" },
-    { slug: "genai-start-with-the-workflow", type: "insight" }
-  ],
-  "data-analytics": [
-    { slug: "ai-readiness-checklist", type: "guide" }
-  ],
-  "managed-it": [
-    { slug: "five-signs-your-erp-is-costing-too-much", type: "insight" }
-  ]
-};
-
-export type ResolvedResource = {
-  href: string;
-  title: string;
-  category: string;
-  readTime?: string;
-};
-
-export function getRelatedResourcesForService(slug: string): ResolvedResource[] {
-  const refs = serviceRelatedResources[slug] ?? [];
-  return refs.flatMap((ref): ResolvedResource[] => {
-    if (ref.type === "tool") {
-      return [{
-        href: "/resources/sap-cost-calculator",
-        title: "SAP S/4HANA Cost Calculator",
-        category: "Interactive tool"
-      }];
-    }
-    if (ref.type === "guide") {
-      const g = getResourceGuideBySlug(ref.slug);
-      return g ? [{ href: `/resources/${g.slug}`, title: g.title, category: g.category, readTime: g.readTime }] : [];
-    }
-    const i = getInsightBySlug(ref.slug);
-    return i ? [{ href: `/resources/${i.slug}`, title: i.title, category: i.tag }] : [];
-  });
-}
-
-/* Curated same-family sidebar links per service, replaces the old
-   uncurated everything-but-this-page list. Unmapped slugs fall back to
-   same-category, then featured cards. */
-export const serviceRelatedServices: Record<string, string[]> = {
-  "erp-optimization": ["sap-solutions", "managed-it", "cloud-modernization", "data-analytics"],
-  "sap-solutions": ["erp-optimization", "cloud-modernization", "managed-it", "data-analytics"],
-  "cloud-modernization": ["managed-it", "cybersecurity", "data-analytics", "sap-solutions"],
-  /* Cybersecurity is the parent of the three depth pages, so it lists them
-     first. They carry hideFromGrid, which keeps them out of the seven-card
-     grid, and until this was here the ONLY link to them was the desktop
-     mega-menu. That panel is hidden below lg, so all three were unreachable
-     on mobile despite being in the sitemap. */
-  "cybersecurity": [
-    "zero-trust-architecture",
-    "managed-detection-response",
-    "compliance-readiness",
-    "managed-it",
-    "cloud-modernization"
-  ],
-  "zero-trust-architecture": ["cybersecurity", "managed-detection-response", "compliance-readiness", "managed-it"],
-  "managed-detection-response": ["cybersecurity", "zero-trust-architecture", "compliance-readiness", "managed-it"],
-  "compliance-readiness": ["cybersecurity", "zero-trust-architecture", "managed-detection-response", "data-analytics"],
-  "ai-readiness": ["data-analytics", "cloud-modernization", "erp-optimization"],
-  "data-analytics": ["ai-readiness", "cloud-modernization", "sap-solutions"],
-  "managed-it": ["cybersecurity", "cloud-modernization", "erp-optimization", "sap-solutions"]
-};
-
-export function getRelatedServices(slug: string, count = 5) {
-  const curated = serviceRelatedServices[slug];
-  if (curated) {
-    return curated
-      .map((s) => serviceCards.find((c) => c.slug === s))
-      .filter((c): c is NonNullable<typeof c> => Boolean(c))
-      .slice(0, count);
-  }
-  const self = getServiceBySlug(slug);
-  const sameCategory = serviceCards.filter(
-    (c) => c.slug !== slug && c.category && c.category === self?.category
-  );
-  const pool = sameCategory.length ? sameCategory : serviceCards.filter((c) => c.featured && c.slug !== slug);
-  return pool.slice(0, count);
 }
 
 /* ── Case studies, shared data, surfaced on home + matching service pages ── */

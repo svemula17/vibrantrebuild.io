@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { getIndustryBySlug, industries } from "@/content/industries";
-import { articleFor, getServiceBySlug } from "@/content/site-content";
+import { productForIndustry, servicesForIndustry } from "@/content/related";
+import { articleFor } from "@/content/site-content";
+import { formatDay, lastModified } from "@/lib/content-dates";
 import { pageMeta } from "@/lib/seo";
 
 type Params = { slug: string };
@@ -24,9 +26,9 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
   const ind = getIndustryBySlug(slug);
   if (!ind) notFound();
 
-  const related = ind.relatedServices
-    .map((s) => getServiceBySlug(s))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
+  const related = servicesForIndustry(ind.slug);
+  const product = productForIndustry(ind.slug);
+  const updated = lastModified(`/industries/${ind.slug}/`);
 
   return (
     <>
@@ -106,6 +108,16 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
                   </li>
                 ))}
               </ul>
+
+              <p className="eyebrow mt-8">Related product</p>
+              <p className="mt-3">
+                <Link
+                  href={product.href}
+                  className="text-sm font-medium text-brand-700 underline underline-offset-4 decoration-brand-600/30 hover:decoration-brand-600 transition-colors"
+                >
+                  {product.text} &rarr;
+                </Link>
+              </p>
             </div>
           </div>
 
@@ -119,6 +131,12 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
               Talk to {articleFor(ind.title)} {ind.title.toLowerCase()} specialist &rarr;
             </Link>
           </div>
+
+          {updated && (
+            <p className="mt-8 text-xs text-muted">
+              Last updated <time dateTime={updated}>{formatDay(updated)}</time>
+            </p>
+          )}
         </div>
       </section>
     </>

@@ -4,15 +4,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { ArticleSchema } from "@/components/structured-data";
+import { servicesForResource } from "@/content/related";
 import {
   getInsightBySlug,
   getLeaderById,
   getResourceGuideBySlug,
-  getServiceBySlug,
   insights,
-  resourceGuides
+  leaderAnchor,
+  monthToIso,
+  resourceGuides,
+  type Leader
 } from "@/content/site-content";
-import { lastModified } from "@/lib/content-dates";
+import { formatDay, lastModified } from "@/lib/content-dates";
 
 export const dynamicParams = false;
 
@@ -45,6 +48,67 @@ export async function generateMetadata({
   return {};
 }
 
+/* Who wrote it and when, under the title. Each part appears only when the
+   fact is on record: no author set means no byline, and a piece with no
+   publication date shows only when it was last updated. */
+function Byline({ author, published, updated }: { author?: Leader; published?: string; updated?: string }) {
+  const parts = [
+    author?.name && (
+      <>
+        By{" "}
+        <Link
+          href={`/team/#${leaderAnchor(author)}`}
+          className="font-semibold text-navy-700 underline decoration-brand-600/30 underline-offset-4 hover:decoration-brand-600"
+        >
+          {author.name}
+        </Link>
+        , {author.role}
+      </>
+    ),
+    published && (
+      <>
+        Published <time dateTime={published}>{formatDay(published)}</time>
+      </>
+    ),
+    // A month-only publication date and an update in that same month would
+    // read as two dates for one event, so the update is dropped.
+    updated && updated !== published && !(published && updated.startsWith(published)) && (
+      <>
+        Updated <time dateTime={updated}>{formatDay(updated)}</time>
+      </>
+    )
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted">
+      {parts.map((part, i) => (
+        <span key={i}>{part}</span>
+      ))}
+    </p>
+  );
+}
+
+/* The author, at the end of the piece: who they are, in the words of their
+   own team-page bio, and a link to the rest of it. Only when a piece has a
+   named author. */
+function AuthorBox({ author }: { author?: Leader }) {
+  if (!author?.name) return null;
+  return (
+    <aside aria-label="About the author" className="mt-12 max-w-3xl rounded-2xl border border-line bg-white p-6 shadow-card">
+      <p className="eyebrow">About the author</p>
+      <p className="mt-3 text-lg font-semibold text-navy-700">{author.name}</p>
+      <p className="text-sm text-muted">{author.role}, Vibrant Inc</p>
+      {author.bio[0] && <p className="mt-3 text-sm leading-relaxed text-ink/80">{author.bio[0]}</p>}
+      <Link
+        href={`/team/#${leaderAnchor(author)}`}
+        className="mt-3 inline-flex min-h-[28px] items-center text-sm font-semibold text-brand-700 hover:underline"
+      >
+        More about {author.name} and the Vibrant leadership team →
+      </Link>
+    </aside>
+  );
+}
+
 export default async function ResourceDetailPage({
   params
 }: {
@@ -58,9 +122,9 @@ export default async function ResourceDetailPage({
 
   /* ── Guide / checklist / white-paper layout ── */
   if (guide) {
-    const related = guide.relatedServices
-      .map((s) => getServiceBySlug(s))
-      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    const related = servicesForResource(guide.slug);
+    const author = getLeaderById(guide.authorId);
+    const updated = lastModified(`/resources/${guide.slug}/`);
 
     return (
       <>
@@ -71,8 +135,8 @@ export default async function ResourceDetailPage({
           description={guide.description}
           image="/og-image.png"
           published={guide.published}
-          modified={lastModified(`/resources/${guide.slug}/`)}
-          author={getLeaderById(guide.authorId)}
+          modified={updated}
+          author={author}
         />
         <PageHero
           eyebrow={`${guide.category} · ${guide.readTime}`}
@@ -85,7 +149,9 @@ export default async function ResourceDetailPage({
             { label: "Resources", href: "/resources" },
             { label: guide.category }
           ]}
-        />
+        >
+          <Byline author={author} published={guide.published} updated={updated} />
+        </PageHero>
 
         <section className="section">
           <div className="container grid gap-12 lg:grid-cols-[1fr,minmax(280px,340px)] lg:items-start">
@@ -105,6 +171,7 @@ export default async function ResourceDetailPage({
                   )}
                 </div>
               ))}
+              <AuthorBox author={author} />
             </article>
 
             {/* Sidebar */}
@@ -150,6 +217,12 @@ export default async function ResourceDetailPage({
   /* ── Insight / article layout ── */
   const article = post!;
   const more = insights.filter((i) => i.slug !== article.slug).slice(0, 3);
+  const related = servicesForResource(article.slug);
+  const author = getLeaderById(article.authorId);
+  const updated = lastModified(`/resources/${article.slug}/`);
+  /* The exact day when it is on record, otherwise the month the piece is
+     dated to, which is all the content file knows. */
+  const published = article.published ?? monthToIso(article.date);
 
   return (
     <>
@@ -160,11 +233,11 @@ export default async function ResourceDetailPage({
         description={article.summary}
         image="/og-image.png"
         published={article.published}
-        modified={lastModified(`/resources/${article.slug}/`)}
-        author={getLeaderById(article.authorId)}
+        modified={updated}
+        author={author}
       />
       <PageHero
-        eyebrow={`${article.tag} · ${article.date}`}
+        eyebrow={article.tag}
         title={article.title}
         description={article.summary}
         path={`/resources/${article.slug}/`}
@@ -174,7 +247,9 @@ export default async function ResourceDetailPage({
           { label: "Resources", href: "/resources" },
           { label: "Blog" }
         ]}
-      />
+      >
+        <Byline author={author} published={published} updated={updated} />
+      </PageHero>
 
       <section className="section">
         <div className="container">
@@ -185,6 +260,8 @@ export default async function ResourceDetailPage({
               </p>
             ))}
           </article>
+
+          <AuthorBox author={author} />
 
           <div className="mt-12 max-w-3xl rounded-2xl border border-brand-600/15 p-7" style={{ background: "linear-gradient(180deg, #FDF3EE 0%, #FEF9F6 100%)" }}>
             <h2 className="text-xl">Talk it through with a practitioner</h2>
@@ -197,7 +274,7 @@ export default async function ResourceDetailPage({
             </Link>
           </div>
 
-          {article.relatedServices.length > 0 && (
+          {related.length > 0 && (
             <div className="mt-12 max-w-3xl">
               <p className="eyebrow">Where this gets done</p>
               <h2 className="mt-2 text-xl">Put this into practice.</h2>
@@ -206,10 +283,7 @@ export default async function ResourceDetailPage({
                 and scoped in a 30-minute call.
               </p>
               <ul className="mt-4 space-y-3">
-                {article.relatedServices
-                  .map((s) => getServiceBySlug(s))
-                  .filter((s): s is NonNullable<typeof s> => Boolean(s))
-                  .map((s) => (
+                {related.map((s) => (
                     <li key={s.slug}>
                       <Link
                         href={`/services/${s.slug}`}

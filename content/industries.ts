@@ -30,8 +30,6 @@ export type Industry = {
   capabilities: IndustryCapability[];
   stack: string[];
   bestFit: string;
-  /** Service slugs this vertical leans on, for cross-linking. */
-  relatedServices: string[];
 };
 
 export const industries: Industry[] = [
@@ -98,13 +96,7 @@ export const industries: Industry[] = [
       "UEBA"
     ],
     bestFit:
-      "Security, infrastructure, and data leaders at banks, credit unions, insurers, and payments firms who need modernization work that holds up in an audit.",
-    relatedServices: [
-      "cybersecurity",
-      "cloud-modernization",
-      "data-analytics",
-      "managed-it"
-    ]
+      "Security, infrastructure, and data leaders at banks, credit unions, insurers, and payments firms who need modernization work that holds up in an audit."
   },
   {
     slug: "technology",
@@ -169,12 +161,7 @@ export const industries: Industry[] = [
       "Vector databases"
     ],
     bestFit:
-      "Software and product companies whose next enterprise contract depends on passing a customer security review, and whose cloud footprint grew faster than the team running it.",
-    relatedServices: [
-      "cybersecurity",
-      "cloud-modernization",
-      "ai-readiness"
-    ]
+      "Software and product companies whose next enterprise contract depends on passing a customer security review, and whose cloud footprint grew faster than the team running it."
   },
   {
     slug: "logistics",
@@ -239,12 +226,7 @@ export const industries: Industry[] = [
       "Power BI"
     ],
     bestFit:
-      "Third-party logistics providers, distributors, and manufacturers running their own warehouse and transport operations on SAP, where margin per shipment is under pressure and handoffs are where visibility breaks.",
-    relatedServices: [
-      "erp-optimization",
-      "data-analytics",
-      "managed-it"
-    ]
+      "Third-party logistics providers, distributors, and manufacturers running their own warehouse and transport operations on SAP, where margin per shipment is under pressure and handoffs are where visibility breaks."
   },
   {
     slug: "healthcare",
@@ -316,8 +298,7 @@ export const industries: Industry[] = [
       "Palo Alto Networks"
     ],
     bestFit:
-      "Providers modernizing clinical or administrative systems where patient data protection and continuity of care are non-negotiable.",
-    relatedServices: ["cloud-modernization", "data-analytics", "cybersecurity", "ai-readiness"]
+      "Providers modernizing clinical or administrative systems where patient data protection and continuity of care are non-negotiable."
   },
   {
     slug: "insurance",
@@ -370,8 +351,7 @@ export const industries: Industry[] = [
       "Systems integration"
     ],
     bestFit:
-      "Small and mid-size healthcare insurance providers modernizing claims and policyholder experience without replacing every system at once.",
-    relatedServices: ["ai-readiness", "data-analytics", "cloud-modernization", "managed-it"]
+      "Small and mid-size healthcare insurance providers modernizing claims and policyholder experience without replacing every system at once."
   },
   {
     slug: "manufacturing",
@@ -436,13 +416,7 @@ export const industries: Industry[] = [
       "Power BI"
     ],
     bestFit:
-      "Plant, supply chain, and IT leaders running SAP across multiple sites, where every ERP change has to land without stopping a line.",
-    relatedServices: [
-      "erp-optimization",
-      "managed-it",
-      "data-analytics",
-      "cybersecurity"
-    ]
+      "Plant, supply chain, and IT leaders running SAP across multiple sites, where every ERP change has to land without stopping a line."
   },
   {
     slug: "retail",
@@ -507,13 +481,7 @@ export const industries: Industry[] = [
       "Azure"
     ],
     bestFit:
-      "Retail IT, supply chain, and digital leaders who own an inventory number that has to be right on the site, in the store, and in the warehouse at the same time.",
-    relatedServices: [
-      "ai-digital-experience",
-      "erp-optimization",
-      "data-analytics",
-      "managed-it"
-    ]
+      "Retail IT, supply chain, and digital leaders who own an inventory number that has to be right on the site, in the store, and in the warehouse at the same time."
   },
   {
     slug: "energy",
@@ -578,13 +546,7 @@ export const industries: Industry[] = [
       "Azure"
     ],
     bestFit:
-      "Call us if you own plant systems, asset performance, or security at a generation, transmission, utility, or oilfield services operator and your field data still lives outside the systems your reports come from.",
-    relatedServices: [
-      "erp-optimization",
-      "data-analytics",
-      "cybersecurity",
-      "managed-it"
-    ]
+      "Call us if you own plant systems, asset performance, or security at a generation, transmission, utility, or oilfield services operator and your field data still lives outside the systems your reports come from."
   },
   {
     slug: "education",
@@ -648,13 +610,7 @@ export const industries: Industry[] = [
       "IAM and zero trust access"
     ],
     bestFit:
-      "CIOs, registrars, and IT directors at colleges, universities, and districts running PeopleSoft or Workday with a team too small to cover the upgrade and the semester at the same time.",
-    relatedServices: [
-      "erp-optimization",
-      "ai-digital-experience",
-      "managed-it",
-      "cybersecurity"
-    ]
+      "CIOs, registrars, and IT directors at colleges, universities, and districts running PeopleSoft or Workday with a team too small to cover the upgrade and the semester at the same time."
   },
   {
     slug: "government",
@@ -719,13 +675,7 @@ export const industries: Industry[] = [
       "Enterprise AI search"
     ],
     bestFit:
-      "City, county, and state CIOs, IT directors, and procurement leads modernizing legacy systems under audit, accessibility, and supplier diversity requirements.",
-    relatedServices: [
-      "cybersecurity",
-      "cloud-modernization",
-      "managed-it",
-      "ai-digital-experience"
-    ]
+      "City, county, and state CIOs, IT directors, and procurement leads modernizing legacy systems under audit, accessibility, and supplier diversity requirements."
   },
   {
     slug: "professional-services",
@@ -790,13 +740,7 @@ export const industries: Industry[] = [
       "Azure"
     ],
     bestFit:
-      "Partners, practice leads, and CIOs at consulting, accounting, legal, engineering, and agency firms where utilization, project margin, and pursuit speed decide the year.",
-    relatedServices: [
-      "erp-optimization",
-      "ai-readiness",
-      "data-analytics",
-      "managed-it"
-    ]
+      "Partners, practice leads, and CIOs at consulting, accounting, legal, engineering, and agency firms where utilization, project margin, and pursuit speed decide the year."
   }
 ];
 
