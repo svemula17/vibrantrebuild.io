@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { interestOptions, siteSettings } from "@/content/site-content";
 import { TrustCluster } from "@/components/trust-cluster";
@@ -34,6 +34,7 @@ export function CallbackForm({ heading }: Props) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [interest, setInterest] = useState("");
+  const honeypot = useRef<HTMLInputElement>(null);
 
   /* Preselect the interest from ?interest= (service pages + calculator link
      here with it). window.location instead of useSearchParams, the latter
@@ -58,8 +59,9 @@ export function CallbackForm({ heading }: Props) {
     const form = e.currentTarget;
     const fd = new FormData(form);
 
-    // Honeypot, if the hidden website field is filled, silently drop
-    if (fd.get("website")) return;
+    // Honeypot: if the hidden "website" field (rendered outside the form,
+    // below) has been filled in, drop the submission without a word.
+    if (honeypot.current?.value) return;
 
     const data: Record<string, string> = {
       firstName: String(fd.get("firstName") ?? ""),
@@ -132,9 +134,16 @@ export function CallbackForm({ heading }: Props) {
   }
 
   return (
+    <>
+    {/* WebMCP: toolname and tooldescription let an AI agent working in the
+        visitor's browser recognise this form as "request a call" and fill
+        it in. There is no toolautosubmit, so the visitor still presses the
+        button themselves. */}
     <form
       onSubmit={handleSubmit}
       noValidate
+      toolname="requestAdvisorCall"
+      tooldescription="Request a call with a Vibrant Inc senior advisor about cybersecurity, AI, cloud, ERP or data services."
       className="bg-white rounded-2xl shadow-card p-6 md:p-8 border border-line"
     >
       {heading && <h3 className="text-xl font-semibold text-navy-700">{heading}</h3>}
@@ -162,6 +171,7 @@ export function CallbackForm({ heading }: Props) {
           name="interest"
           value={interest}
           onChange={(e) => setInterest(e.target.value)}
+          toolparamdescription="Which Vibrant service area the visitor wants to talk about. Optional: leave empty if they did not say."
           className="w-full rounded-lg border-line bg-white text-ink focus:border-sky focus:ring-sky"
         >
           <option value="">Select a service area…</option>
@@ -180,12 +190,10 @@ export function CallbackForm({ heading }: Props) {
           name="message"
           rows={4}
           placeholder="A few sentences are perfect, we'll follow up with the right specialist."
+          toolparamdescription="In the visitor's own words, the problem or project they want to discuss. Optional."
           className="w-full rounded-lg border-line bg-white text-ink focus:border-sky focus:ring-sky"
         />
       </div>
-
-      {/* Honeypot, bots fill this, humans don't */}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" className="hidden" aria-hidden="true" />
 
       <div className="mt-6 flex justify-end">
         <button
@@ -203,6 +211,12 @@ export function CallbackForm({ heading }: Props) {
 
       <TrustCluster />
     </form>
+    {/* Honeypot: form-filling bots type into it, people never see it. It
+        sits outside the <form> on purpose, so it is not one of the fields an
+        AI agent is offered through WebMCP, and it is display:none, which
+        keeps it out of the accessibility tree and the tab order. */}
+    <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" hidden />
+    </>
   );
 }
 
