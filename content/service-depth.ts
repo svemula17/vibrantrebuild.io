@@ -44,8 +44,9 @@ export const serviceDepth: Record<string, ServiceDepth> = {
     steps: [
       {
         // TODO(vibrant): does onboarding include a written review of log sources (what reports into the SIEM, what does not) that the client sees before monitoring begins? If yes, add: "You see the gaps before monitoring begins, so you know what is watched and what is not."
+        // TODO(vibrant): what the first onboarding conversation covers (for example which systems report in today and which matter most to the business). Nothing on the site says, so this step does not either.
         title: "Start from the logs you already have",
-        body: "We connect AI Shield to the SIEM, endpoint, identity, and cloud logs you already pay for. Nothing is ripped out. The first conversation is about which systems report in today and which matter most to the business."
+        body: "Nothing is ripped out: AI Shield connects to the logs you already collect."
       },
       {
         // TODO(vibrant): typical length of the onboarding and baseline-tuning period, if you want one stated.
@@ -75,15 +76,14 @@ export const serviceDepth: Record<string, ServiceDepth> = {
       "Detection rules written and tuned in the SIEM and endpoint tooling you own",
       "Containment playbooks written with your engineers and agreed in advance",
       "A record of what was done in each incident",
-      "Reports on what happened and what the evidence showed",
-      "Monitoring evidence gathered in the form auditors ask for"
+      "Reports on what happened and what the evidence showed"
     ],
     engagement: [
-      "It starts with a 30-minute call with a senior advisor, to understand your situation and share what we would typically recommend. Bring the basics: which SIEM and endpoint tools you run, how alerts are handled today, and what is prompting the change.",
+      "It starts with a 30-minute call with a senior advisor. Bring the basics: which SIEM and endpoint tools you run, how alerts are handled today, and what is prompting the change.",
       // TODO(vibrant): typical onboarding duration, the minimum contract term if there is one, and the pricing model (per endpoint, per log volume, flat monthly fee) if you want it described.
       "Onboarding comes first: connecting AI Shield to your log sources, tuning the baselines, and writing the playbooks with your engineers. Then the service itself: detection, triage, escalation, containment by the agreed playbook, and reporting.",
       // TODO(vibrant): do managed detection and response clients get a quarterly business review? The site states it for delivery in general and for SAP application management, not for this service.
-      "Your SIEM and your systems stay yours. We watch, investigate, and act within what the playbooks allow. When systems or on-call contacts change, tell us, so the playbooks stay current."
+      "Your SIEM and your systems stay yours. We watch, investigate, and act within what the playbooks allow. When your systems change, tell us, so the playbooks stay current."
     ],
     // TODO(vibrant): a real engagement to cite on this page (client type, what was monitored, what changed). The page shows a proof block only when one is on record, and none is.
     faqs: [
@@ -100,12 +100,12 @@ export const serviceDepth: Record<string, ServiceDepth> = {
       {
         // TODO(vibrant): response-time targets or SLA terms, if you commit to any contractually. None are on record, so none are stated here.
         // TODO(vibrant): other parts of the site say containment happens "in minutes" (components/header.tsx, components/home/ai-shield-band.tsx, components/attack-lifecycle.tsx, the cybersecurity service entry in content/site-content.ts). Decide whether this page should say the same or whether those lines need a qualifier.
-        q: "How quickly will you respond to an incident?",
-        a: "The slowest part of most incidents is waiting for permission, so we remove that wait. Containment decisions are agreed with your engineers in advance, and the playbook runs when a threat is confirmed, day or night. Anything a playbook does not cover, our analysts escalate to your team. Ask us on the first call what response targets we can commit to for your environment."
+        q: "What happens when an incident is confirmed?",
+        a: "The slowest part of most incidents is waiting for permission, so we remove that wait. Containment decisions are agreed with your engineers in advance, and the playbook runs when a threat is confirmed, day or night. Anything a playbook does not cover, our analysts escalate to your team. Ask us on the first call about response targets for your environment."
       },
       {
         q: "Will managed detection and response reduce the alert noise our team deals with?",
-        a: "That is the intent, and we will not promise a number. Baselines are tuned to your own users and systems, and our analysts triage alerts before anything is escalated to your engineers. The aim is your engineers back on project work instead of alert triage."
+        a: "That is the intent, and we will not promise a number. Baselines are tuned to your own users and systems, and our analysts triage alerts before anything is escalated to your engineers."
       },
       {
         q: "Does this satisfy our audit requirements for monitoring?",
@@ -114,7 +114,7 @@ export const serviceDepth: Record<string, ServiceDepth> = {
       {
         // TODO(vibrant): what you offer a company that has no SIEM yet (help choosing one, a hosted option, nothing), so this answer can say.
         q: "What do we need to have in place before we start?",
-        a: "A SIEM that already collects your logs, and engineers who can agree the containment playbooks with us. The service is built for mid-market and regulated companies that own a SIEM, run a small security team, and want nights, weekends, and holidays covered without adding a shift."
+        a: "A SIEM that already collects your logs, and engineers who can agree the containment playbooks with us."
       }
     ]
   }

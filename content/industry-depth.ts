@@ -55,7 +55,7 @@ export const industryDepth: Record<string, IndustryDepth> = {
       {
         // TODO(vibrant): state your actual policy on data location and access: whether US-only delivery is available on request, how production access is granted and logged, and any staff screening you perform. Until then this answer only tells the buyer to raise it.
         q: "Who does the work, and where?",
-        a: "Delivery is senior-led, from Princeton, New Jersey and our delivery center in Hyderabad, India. If your policy or regulator limits where customer data can be reached from, raise it on the first call, and we will tell you whether we can work within it."
+        a: "Delivery is senior-led, from our headquarters in Princeton, New Jersey and our delivery center in Hyderabad, India. Our US consultants are distributed across the country and travel to client sites as required. If your policy or regulator limits where customer data can be reached from, raise it on the first call, and we will tell you whether we can work within it."
       },
       {
         // TODO(vibrant): typical length and shape of a first engagement for a bank or credit union (assessment, pilot, fixed scope), and the steps between the first call and a signed scope, so this answer can go past the first call.
