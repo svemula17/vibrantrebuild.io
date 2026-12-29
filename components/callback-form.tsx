@@ -25,8 +25,8 @@ const RULES: Record<string, (v: string) => string | undefined> = {
 };
 const FIELD_ORDER = ["firstName", "lastName", "email", "phone"];
 
-/* The least time, in milliseconds, between the form appearing and a
-   submission we accept. See readyAt below. */
+/* The least time, in milliseconds, between the form's script starting and
+   a first submission we accept. See readyAt below. */
 const MIN_FILL_MS = 2000;
 
 type Props = { heading?: string; showRequiredNote?: boolean };
@@ -39,10 +39,15 @@ export function CallbackForm({ heading }: Props) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [interest, setInterest] = useState("");
   const honeypot = useRef<HTMLInputElement>(null);
-  /* When the form became usable. A script that fills the form's fields and
-     submits does it within moments of the page loading; nobody types a
-     name, an email address and a phone number in under two seconds. */
+  /* When the form's script started. A script that fills the form's fields
+     and submits does it within moments of that; nobody types a name, an
+     email address and a phone number in under two seconds. (The fields can
+     be typed into before the script arrives, so on a slow connection a
+     person can trip this. They are refused once, see `warned`.) */
   const readyAt = useRef(0);
+  /* Set once a submission has been refused for being too quick. The next
+     one is let through whenever it comes, so nobody is refused twice. */
+  const warned = useRef(false);
 
   /* Preselect the interest from ?interest= (service pages + calculator link
      here with it). window.location instead of useSearchParams, the latter
@@ -73,16 +78,6 @@ export function CallbackForm({ heading }: Props) {
     // catches scripts that type into every input on the page.
     if (honeypot.current?.value) return;
 
-    // The honeypot is outside the form, so a script that fills only the
-    // form's own fields never touches it. Those are caught by speed
-    // instead. A person who somehow trips this is asked to press the
-    // button again, which then works.
-    if (performance.now() - readyAt.current < MIN_FILL_MS) {
-      setStatus("error");
-      setMessage("That was too quick for us to accept. Please press the button again.");
-      return;
-    }
-
     const data: Record<string, string> = {
       firstName: String(fd.get("firstName") ?? ""),
       lastName: String(fd.get("lastName") ?? ""),
@@ -99,6 +94,8 @@ export function CallbackForm({ heading }: Props) {
       if (err) errors[name] = err;
     }
     if (Object.keys(errors).length) {
+      // The field errors are the message now; drop any earlier form-level one.
+      setStatus("idle");
       setFieldErrors(errors);
       setTouched((t) => {
         const all = { ...t };
@@ -112,6 +109,18 @@ export function CallbackForm({ heading }: Props) {
       return;
     }
     setFieldErrors({});
+
+    // The honeypot is outside the form, so a script that fills only the
+    // form's own fields never touches it. Those are caught by speed
+    // instead: a complete, valid form sent within two seconds. A person
+    // who trips this is asked to press the button again, and that press is
+    // accepted.
+    if (!warned.current && performance.now() - readyAt.current < MIN_FILL_MS) {
+      warned.current = true;
+      setStatus("error");
+      setMessage("That was too quick for us to accept. Please press the button again.");
+      return;
+    }
     setStatus("submitting");
 
     try {

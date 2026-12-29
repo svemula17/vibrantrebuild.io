@@ -11,11 +11,16 @@ import type { CaseStudy } from "@/content/site-content";
 export function CaseStudyCard({
   cs,
   active,
-  onSelect
+  onSelect,
+  currentSlug
 }: {
   cs: CaseStudy;
   active?: boolean;
   onSelect?: () => void;
+  /** The service page the card is shown on, if any. When the case study
+      belongs to that same service the link is left out: it would point at
+      the page the visitor is already reading. */
+  currentSlug?: string;
 }) {
   const selectable = typeof active === "boolean";
   return (
@@ -30,6 +35,10 @@ export function CaseStudyCard({
             tabIndex: 0,
             "aria-pressed": active,
             onKeyDown: (e: React.KeyboardEvent) => {
+              // Keys pressed on the link inside the card are the link's:
+              // without this, Enter on "Learn more" selected the card and
+              // never followed the link.
+              if (e.target !== e.currentTarget) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 onSelect?.();
@@ -94,18 +103,20 @@ export function CaseStudyCard({
         <span className="flex-[1_1_6rem] text-xs font-semibold uppercase tracking-wide text-brand-700">
           {cs.service}
         </span>
-        <Link
-          href={`/services/${cs.slug}`}
-          className="text-xs font-semibold text-brand-700 inline-flex min-h-[28px] items-center gap-1 group-hover:gap-2 transition-all"
-        >
-          {/* One text run, so the hover gap does not change its width. The
-              visible words are short on purpose (the service name beside
-              the link must not wrap on a phone); the hidden ones give a
-              screen reader and a crawler the destination. */}
-          <span>
-            Learn more<span className="sr-only"> about {cs.service}</span> →
-          </span>
-        </Link>
+        {cs.slug !== currentSlug && (
+          <Link
+            href={`/services/${cs.slug}`}
+            className="text-xs font-semibold text-brand-700 inline-flex min-h-[28px] items-center gap-1 group-hover:gap-2 transition-all"
+          >
+            {/* One text run, so the hover gap does not change its width. The
+                visible words are short on purpose (the service name beside
+                the link must not wrap on a phone); the hidden ones give a
+                screen reader and a crawler the destination. */}
+            <span>
+              Learn more<span className="sr-only"> about {cs.service}</span> →
+            </span>
+          </Link>
+        )}
       </div>
     </div>
   );

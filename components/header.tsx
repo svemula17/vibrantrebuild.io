@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { navigationItems, siteSettings } from "@/content/site-content";
@@ -578,7 +578,7 @@ export function Header() {
                     {/* Scrolls inside a short window instead of ending below
                         the fold; 2.5rem covers the home page strip and the
                         gap above the list. */}
-                    <div className="max-h-[calc(100dvh-var(--hdr-h)-2.5rem)] overflow-y-auto scroll-py-1 rounded-xl border border-black/10 shadow-cardHover divide-y divide-white/15 bg-brand-gradient">
+                    <div className="max-h-[calc(100vh-var(--hdr-h)-2.5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-var(--hdr-h)-2.5rem)] overflow-y-auto scroll-py-1 rounded-xl border border-black/10 shadow-cardHover divide-y divide-white/15 bg-brand-gradient">
                       {list.links.map((l) => (
                         <Link
                           key={l.href}
@@ -671,7 +671,7 @@ export function Header() {
            panel; before, the last ones sat below the fold and tabbing to
            them scrolled the page behind the menu. The ground and the wash
            stay on this outer box so they do not scroll with the links. */
-        className={`hidden lg:flex flex-col absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-hidden bg-brand-gradient text-white border-b border-black/10 shadow-cardHover transition-all duration-200 ease-brand ${
+        className={`hidden lg:flex flex-col absolute inset-x-0 top-full max-h-[calc(100vh-100%)] supports-[height:100dvh]:max-h-[calc(100dvh-100%)] overflow-hidden bg-brand-gradient text-white border-b border-black/10 shadow-cardHover transition-all duration-200 ease-brand ${
           servicesOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1 pointer-events-none"
         }`}
       >
@@ -805,8 +805,13 @@ export function Header() {
               4rem was less than every header height, so in a short window the
               last link ended below the fold with the page behind locked. */}
           <nav
-            className="container flex flex-col py-4 max-h-[calc(100dvh-var(--hdr-h)-1px)] overflow-y-auto scroll-py-2"
-            style={pathname === "/" && !scrolled ? { maxHeight: "calc(100dvh - var(--hdr-h) - 4rem - 1px)" } : undefined}
+            /* dvh where the browser knows it, vh where it does not (Safari
+               before 15.4 drops a dvh value, which left the menu with no
+               height limit and its last links off screen). --menu-strip is
+               the extra bar above the menu on the home page before the
+               first scroll. */
+            className="container flex flex-col py-4 max-h-[calc(100vh-var(--hdr-h)-var(--menu-strip,0px)-1px)] supports-[height:100dvh]:max-h-[calc(100dvh-var(--hdr-h)-var(--menu-strip,0px)-1px)] overflow-y-auto scroll-py-2"
+            style={pathname === "/" && !scrolled ? ({ "--menu-strip": "4rem" } as CSSProperties) : undefined}
             aria-label="Mobile"
           >
             {MOBILE_NAV.map((item) => (
