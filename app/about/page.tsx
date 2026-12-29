@@ -47,6 +47,7 @@ export default function AboutPage() {
         eyebrow="About Vibrant"
         title="Enterprise Experience. Modern Technology. Personal Commitment."
         description="Vibrant, Inc. is an IT services and solutions company helping businesses transform, modernize, and manage their technology environments. We focus more on Cybersecurity, ERP modernization and digital transformation."
+        path="/about/"
         crumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
       />
 

@@ -42,6 +42,7 @@ export default function PartnersPage() {
         eyebrow="Partners"
         title="Platforms we know inside and out."
         description="Vibrant maintains deep, certified partnerships with the platforms we deliver every day, so our clients get the right licensing, the right architecture, and direct vendor support channels."
+        path="/partners/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Partners" }]}
       />
 

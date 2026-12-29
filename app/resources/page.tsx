@@ -25,6 +25,7 @@ export default function ResourcesPage() {
         eyebrow="Resources"
         title="Guides, tools, and insights from 26+ years of delivery."
         description="The same frameworks and checklists we use on real engagements, free to read, built to be used. No gate, no email wall."
+        path="/resources/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Resources" }]}
       />
 

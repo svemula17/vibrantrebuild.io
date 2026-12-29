@@ -40,6 +40,7 @@ export default function ServicesPage() {
         eyebrow="Services"
         title="Seven services. One accountable partner."
         description="Everything we do, on one page. Each service is delivered by senior practitioners who own the outcome from first blueprint to steady state."
+        path="/services/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
       />
 

@@ -3,13 +3,16 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
+import { ArticleSchema } from "@/components/structured-data";
 import {
   getInsightBySlug,
+  getLeaderById,
   getResourceGuideBySlug,
   getServiceBySlug,
   insights,
   resourceGuides
 } from "@/content/site-content";
+import { lastModified } from "@/lib/content-dates";
 
 export const dynamicParams = false;
 
@@ -61,10 +64,22 @@ export default async function ResourceDetailPage({
 
     return (
       <>
+        <ArticleSchema
+          kind="TechArticle"
+          path={`/resources/${guide.slug}/`}
+          headline={guide.title}
+          description={guide.description}
+          image="/og-image.png"
+          published={guide.published}
+          modified={lastModified(`/resources/${guide.slug}/`)}
+          author={getLeaderById(guide.authorId)}
+        />
         <PageHero
           eyebrow={`${guide.category} · ${guide.readTime}`}
           title={guide.title}
           description={guide.description}
+          path={`/resources/${guide.slug}/`}
+          crumbName={guide.title}
           crumbs={[
             { label: "Home", href: "/" },
             { label: "Resources", href: "/resources" },
@@ -138,10 +153,22 @@ export default async function ResourceDetailPage({
 
   return (
     <>
+      <ArticleSchema
+        kind="Article"
+        path={`/resources/${article.slug}/`}
+        headline={article.title}
+        description={article.summary}
+        image="/og-image.png"
+        published={article.published}
+        modified={lastModified(`/resources/${article.slug}/`)}
+        author={getLeaderById(article.authorId)}
+      />
       <PageHero
         eyebrow={`${article.tag} · ${article.date}`}
         title={article.title}
         description={article.summary}
+        path={`/resources/${article.slug}/`}
+        crumbName={article.title}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Resources", href: "/resources" },

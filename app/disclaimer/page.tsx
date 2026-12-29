@@ -16,6 +16,7 @@ export default function DisclaimerPage() {
       eyebrow="Legal"
       title="Disclaimer"
       description="Terms and conditions governing access to and use of this website and its contents."
+      path="/disclaimer/"
       sections={disclaimerSections}
     />
   );

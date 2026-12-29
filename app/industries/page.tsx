@@ -18,6 +18,7 @@ export default function IndustriesPage() {
         eyebrow="Industries"
         title="Built for regulated, always-on operations."
         description="Our service catalogue covers what we do. This covers who we have done it for, and the constraints that came with it."
+        path="/industries/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Industries" }]}
       />
 

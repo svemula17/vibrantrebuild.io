@@ -9,11 +9,14 @@ export function LegalPage({
   eyebrow,
   title,
   description,
+  path,
   sections
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  /** The page's own path, for its breadcrumb structured data. */
+  path: string;
   sections: LegalSection[];
 }) {
   return (
@@ -22,6 +25,7 @@ export function LegalPage({
         eyebrow={eyebrow}
         title={title}
         description={description}
+        path={path}
         crumbs={[{ label: "Home", href: "/" }, { label: title }]}
       />
 

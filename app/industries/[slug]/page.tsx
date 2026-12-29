@@ -34,6 +34,7 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
         eyebrow={ind.kicker}
         title={ind.seoTitle ?? ind.title}
         description={ind.summary}
+        path={`/industries/${ind.slug}/`}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Industries", href: "/industries" },

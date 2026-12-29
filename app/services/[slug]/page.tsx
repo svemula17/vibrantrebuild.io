@@ -16,7 +16,7 @@ import {
 } from "@/content/site-content";
 import { CaseStudyCard } from "@/components/case-study-card";
 import { pageMeta } from "@/lib/seo";
-import { ServiceSchema, BreadcrumbSchema } from "@/components/structured-data";
+import { ServiceSchema } from "@/components/structured-data";
 import { SecurityProductSections } from "@/components/security-products";
 import { ServiceAccordion } from "@/components/service-accordion";
 import { ServiceReveal } from "@/components/service-reveal";
@@ -218,13 +218,6 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         description={service.metaDescription ?? service.summary}
         slug={service.slug}
       />
-      <BreadcrumbSchema
-        items={[
-          { name: "Home", path: "/" },
-          { name: "Services", path: "/services/" },
-          { name: service.title, path: `/services/${service.slug}/` }
-        ]}
-      />
       <ServiceReveal />
       <PageHero
         motif={MOTIFS[service.slug] ?? "flow"}
@@ -233,6 +226,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
            category still shows as the eyebrow, so the H1 can do real work. */
         title={service.slug === "cybersecurity" && service.heroTagline ? service.heroTagline : service.title}
         description={service.summary}
+        path={`/services/${service.slug}/`}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Services", href: "/services" },

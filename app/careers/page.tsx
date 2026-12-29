@@ -23,6 +23,7 @@ export default function CareersPage() {
         eyebrow="Careers"
         title="Build a career, not just a role."
         description="We hire experienced practitioners and get out of their way, interesting work, senior teams, and the training, benefits, and balance that make people stay."
+        path="/careers/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Careers" }]}
       >
         <div className="flex flex-wrap gap-3">

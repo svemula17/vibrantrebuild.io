@@ -33,6 +33,7 @@ export default function SocialResponsibilityPage() {
         eyebrow="Social Responsibility"
         title="Impact isn't a checkbox. It's who we are."
         description="We show up for our communities, protect our planet, champion diversity, and invest in future generations, because building better technology means building a better world alongside it."
+        path="/social-responsibility/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Social Responsibility" }]}
       />
 

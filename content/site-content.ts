@@ -89,6 +89,28 @@ export const siteSettings = {
     "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1e9wWRRs5t4Kyn4EqPY6uiysLLfrhBw-fJnm55NkB_rsPgu4Jud4fOaOCBA4CB0-zphyEGwibN"
 };
 
+/* Vibrant's own profiles on other sites. This list is the Organization's
+   `sameAs` in the structured data, which is how search engines and AI
+   assistants connect those profiles to this site. Add a URL only for a page
+   that is Vibrant's own and is live; a guessed or third-party URL here
+   misattributes someone else's profile to the company.
+
+   TODO(vibrant): confirm https://clutch.co/profile/vibrant-0 is Vibrant's
+   own claimed Clutch profile (it was supplied by the SEO audit, not checked
+   against the account).
+   TODO(vibrant): add the Crunchbase company page URL, if there is one.
+   TODO(vibrant): add the G2 seller or product page URL, if there is one.
+   TODO(vibrant): add the YouTube channel URL, if there is one.
+   TODO(vibrant): add the GitHub organization URL, if there is one.
+   TODO(vibrant): add the Google Business Profile link (Share > copy link on
+   the profile) for the Princeton office. */
+export const organizationProfiles: string[] = [
+  siteSettings.social.linkedin,
+  siteSettings.social.twitter,
+  siteSettings.social.facebook,
+  "https://clutch.co/profile/vibrant-0"
+].filter(Boolean);
+
 export type Office = {
   id: "us" | "india";
   label: string;
@@ -136,6 +158,13 @@ export type Leader = {
   linkedin?: string; // public profile URL, renders a "Connect on LinkedIn" button
   calendly?: string; // booking URL, renders a "Book a meeting" button once set
 };
+
+/** The fragment a leader's card answers to on the team page, from the name:
+    "/team/#suresh-reddy". Bylines and structured data link to it. */
+export const leaderAnchor = (leader: Leader) =>
+  (leader.name ?? leader.id).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export const getLeaderById = (id?: string) => (id ? leadership.find((l) => l.id === id) : undefined);
 
 export const leadership: Leader[] = [
   {
@@ -1753,8 +1782,21 @@ export type ResourceGuide = {
   readTime: string;
   relatedServices: string[]; // service slugs for the sidebar
   sections: ResourceSection[];
+  /** id of the leader (see `leadership`) who wrote or reviewed the piece.
+      Unset = no byline; the page credits Vibrant Inc. Never guess one. */
+  authorId?: string;
+  /** Day it was first published, "YYYY-MM-DD" ("YYYY-MM" if only the month
+      is known). Unset = no "Published" line. Never guess one. */
+  published?: string;
 };
 
+/* TODO(vibrant): each guide needs two facts only Vibrant can supply, and
+   until they are filled in the page shows no byline and no "Published" date:
+     authorId   which leader wrote or reviewed it (an id from `leadership`)
+     published  the day it was first published
+   For reference, all five guides first appear in this repository on
+   2026-07-20; that is when the text was written, not necessarily when it
+   was published. */
 export const resourceGuides: ResourceGuide[] = [
   {
     slug: "sap-s4hana-migration-guide",
@@ -2017,8 +2059,28 @@ export type Insight = {
   summary: string;
   body: string[];
   relatedServices: string[]; // service slugs, "Put this into practice" links
+  /** id of the leader (see `leadership`) who wrote or reviewed the piece.
+      Unset = no byline; the page credits Vibrant Inc. Never guess one. */
+  authorId?: string;
+  /** Exact day it was published, "YYYY-MM-DD". Unset = the page shows the
+      month in `date` and the structured data declares no publication day. */
+  published?: string;
 };
 
+const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** "July 2026" -> "2026-07", for a <time datetime>. Undefined if the label
+    is not a month and a year. */
+export function monthToIso(label: string): string | undefined {
+  const [month, year] = label.trim().split(/\s+/);
+  const m = MONTH_NAMES.indexOf((month ?? "").toLowerCase());
+  return m >= 0 && /^\d{4}$/.test(year ?? "") ? `${year}-${String(m + 1).padStart(2, "0")}` : undefined;
+}
+
+/* TODO(vibrant): each article needs `authorId` (which leader wrote or
+   reviewed it) and `published` (the exact day; today only the month in
+   `date` is recorded). Until then the page shows the month, no byline, and
+   the structured data declares no publication day. */
 export const insights: Insight[] = [
   {
     slug: "five-signs-your-erp-is-costing-too-much",

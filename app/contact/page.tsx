@@ -30,6 +30,7 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Tell us where you want to be in 12 months."
         description="We'll set up a no-pressure call with a senior advisor within one business day."
+        path="/contact/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 

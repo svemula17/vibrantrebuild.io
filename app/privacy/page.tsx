@@ -16,6 +16,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy Policy"
       description="What we collect through this website, why we collect it, and what we do with it."
+      path="/privacy/"
       sections={privacySections}
     />
   );

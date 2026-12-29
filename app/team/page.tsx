@@ -3,7 +3,8 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
 import { PageHero } from "@/components/page-hero";
-import { leadership, type Leader } from "@/content/site-content";
+import { PeopleSchema } from "@/components/structured-data";
+import { leaderAnchor, leadership, type Leader } from "@/content/site-content";
 
 export const metadata: Metadata = pageMeta({
   title: "Leadership Team: ERP & Security Practitioners",
@@ -115,16 +116,21 @@ export default function TeamPage() {
 
   return (
     <>
+      {/* One Person per named leader, with the portrait where the page shows one. */}
+      <PeopleSchema
+        photos={Object.fromEntries(Object.entries(leaderPhotos).map(([id, photo]) => [id, photo.src]))}
+      />
       <PageHero
         eyebrow="Leadership"
         title="Senior architects. Founder-led delivery."
         description="Every Vibrant engagement is led by people who've done the work themselves, a founder with 27+ years in enterprise transformation and a bench of principal architects across ERP, cloud, SAP, cybersecurity, and AI."
+        path="/team/"
         crumbs={[{ label: "Home", href: "/" }, { label: "Leadership" }]}
       />
 
       {/* Founder */}
       {founder && (
-        <section className="section">
+        <section className="section scroll-mt-24" id={leaderAnchor(founder)}>
           <div className="container grid gap-10 lg:grid-cols-[auto,1fr] lg:items-center">
             <div className="flex justify-center lg:justify-start">
               <Avatar leader={founder} size="xl" />
@@ -209,7 +215,7 @@ export default function TeamPage() {
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {principals.map((leader) => (
-              <div key={leader.id} className="card p-7">
+              <div key={leader.id} id={leaderAnchor(leader)} className="card scroll-mt-28 p-7">
                 <div className="flex items-center gap-4">
                   <Avatar leader={leader} />
                   <div className="min-w-0">
