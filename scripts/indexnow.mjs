@@ -53,7 +53,16 @@ if (args.has("--write-key")) {
   process.exit(0);
 }
 
-const dryRun = args.has("--dry-run");
+/* A flag this script does not know stops it. Otherwise a typo ("--dryrun")
+   would be ignored and the run would submit for real. `npm run indexnow
+   --dry-run`, without the extra "--", is npm's own flag: npm keeps it and
+   passes nothing on, but it does set npm_config_dry_run, so honour that. */
+const unknown = [...args].filter((a) => !["--write-key", "--all", "--dry-run"].includes(a));
+if (unknown.length) {
+  console.error(`indexnow: unknown argument ${unknown.join(" ")} (use --all or --dry-run)`);
+  process.exit(1);
+}
+const dryRun = args.has("--dry-run") || process.env.npm_config_dry_run === "true";
 if (!validKey && !dryRun) {
   console.error("indexnow: set INDEXNOW_KEY (8 to 128 letters, digits or dashes) and rebuild before running this.");
   process.exit(1);
