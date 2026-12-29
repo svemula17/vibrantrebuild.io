@@ -81,11 +81,21 @@ function person(leader: Leader, photo?: string): Person {
 const founder = leadership.find((l) => l.featured && l.name && /founder/i.test(l.role));
 
 /** Every named leader on /team/. `photos` maps a leader id to the portrait
-    shown on the page. */
+    shown on the page.
+
+    The organization's `founder` is declared here too, as one more statement
+    about the organization node, and not in the site-wide block: this is the
+    only page that names him, and structured data should say only what the
+    page it is on shows. */
 export function PeopleSchema({ photos = {} }: { photos?: Record<string, string> }) {
   const data: Graph = {
     "@context": "https://schema.org",
-    "@graph": leadership.filter((l) => l.name).map((l) => person(l, photos[l.id]))
+    "@graph": [
+      ...leadership.filter((l) => l.name).map((l) => person(l, photos[l.id])),
+      ...(founder
+        ? [{ "@type": "ProfessionalService" as const, "@id": ORG_ID, founder: { "@id": personUrl(founder) } }]
+        : [])
+    ]
   };
   return <Ld data={data} />;
 }
@@ -281,18 +291,6 @@ export function OrganizationSchema() {
     description: siteSettings.defaultDescription,
     slogan: siteSettings.tagline,
     foundingDate: String(foundedYear),
-    // Named on /team/ as the founder; the same node as that page's Person.
-    ...(founder
-      ? {
-          founder: {
-            "@type": "Person",
-            "@id": personUrl(founder),
-            name: founder.name,
-            jobTitle: founder.role,
-            url: personUrl(founder)
-          }
-        }
-      : {}),
     email: siteSettings.email,
     telephone: `+1-${siteSettings.phonePrimary}`,
     address: {

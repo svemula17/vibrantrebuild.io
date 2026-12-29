@@ -95,9 +95,12 @@ export const siteSettings = {
    that is Vibrant's own and is live; a guessed or third-party URL here
    misattributes someone else's profile to the company.
 
-   TODO(vibrant): confirm https://clutch.co/profile/vibrant-0 is Vibrant's
-   own claimed Clutch profile (it was supplied by the SEO audit, not checked
-   against the account).
+   The Clutch URL came from the SEO audit. Checked on 2026-12-29 against
+   Clutch's public listing: that profile is "Vibrant, Inc.", founded 2000, at
+   5 Independence Way, Suite 300, Princeton, NJ 08540, which is this company.
+   TODO(vibrant): confirm you control that Clutch profile (a claimed profile
+   can be kept accurate; an unclaimed one cannot), and that its details are
+   current.
    TODO(vibrant): add the Crunchbase company page URL, if there is one.
    TODO(vibrant): add the G2 seller or product page URL, if there is one.
    TODO(vibrant): add the YouTube channel URL, if there is one.

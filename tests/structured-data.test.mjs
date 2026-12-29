@@ -71,6 +71,16 @@ const typesIn = (blocks) => {
   return types;
 };
 
+/* Types of the blocks themselves (and of each member of an @graph), not of
+   what is nested inside them. The site-wide Organization block nests a
+   Service (its offer catalogue), so "does this page have a Service?" has to
+   mean a Service block of the page's own, or the check can never fail. */
+const topTypesIn = (blocks) => {
+  const types = new Set();
+  for (const b of blocks) for (const n of b["@graph"] ?? [b]) for (const t of [].concat(n["@type"] ?? [])) types.add(t);
+  return types;
+};
+
 assert.ok(existsSync(OUT), "out/ not found: run `npm run build` first");
 
 const pages = htmlFiles(OUT).map((file) => {
@@ -146,7 +156,7 @@ test("page types carry the blocks they should", () => {
     for (const t of wanted) if (!types.has(t)) failures.push(`${path}: no ${t}`);
   };
   for (const { path, html } of indexable) {
-    const types = typesIn(blocksOf(html).map((b) => JSON.parse(b)));
+    const types = topTypesIn(blocksOf(html).map((b) => JSON.parse(b)));
     if (/^\/services\/[^/]+\/$/.test(path)) expect(path, types, ["Service"]);
     if (/^\/vibrant\/[^/]+\/$/.test(path)) expect(path, types, ["SoftwareApplication", "FAQPage"]);
     if (path === "/products/") expect(path, types, ["ItemList"]);

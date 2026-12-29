@@ -43,7 +43,10 @@ export function Breadcrumbs({
             {c.href ? (
               <Link href={c.href}>{c.label}</Link>
             ) : (
-              <span className="text-muted" aria-current={i === last ? "page" : undefined}>{c.label}</span>
+              /* With `name`, the last crumb shown is a category ("Blog"),
+                 not this page, so it must not be announced as the current
+                 page. */
+              <span className="text-muted" aria-current={i === last && !name ? "page" : undefined}>{c.label}</span>
             )}
             {i < last && <span aria-hidden>/</span>}
           </span>
