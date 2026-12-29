@@ -51,6 +51,34 @@ const CSP = [
   "frame-ancestors 'self'"
 ].join("; ");
 
+/* Strict-Transport-Security, in two stages.
+
+   Once a browser has seen this header it refuses plain http for max-age
+   seconds, and stops offering a "proceed anyway" button when the
+   certificate is wrong. Taking the header away later does not undo that;
+   only time does. So it starts short:
+
+     trial   one day, this host only. If the certificate lapses, visitors
+             are locked out for a day at most, and no subdomain is affected.
+     full    two years, every subdomain: the value the SEO brief asked for,
+             and the one browsers' preload lists require.
+
+   TODO(vibrant): switch HSTS_STAGE to "full" once both of these are true:
+   (1) certificate renewal for vibrantinc.com is automatic. It was not on
+   2026-12-24, when the certificate expired and the site showed a warning
+   until it was renewed by hand in the hosting account; under "full" that
+   lapse would have locked out every returning visitor until it was fixed.
+   (2) every subdomain people use (mail, webmail, any portal) serves valid
+   HTTPS, because includeSubDomains applies the rule to all of them.
+   TODO(vibrant): "preload" is left off on purpose. Add it, and submit the
+   domain at hstspreload.org, only after "full" has run without trouble for
+   some months; preloading is slow to undo. */
+const HSTS = {
+  trial: "max-age=86400",
+  full: "max-age=63072000; includeSubDomains"
+};
+const HSTS_STAGE = "trial";
+
 const BODY = `Options -Indexes
 DirectoryIndex index.html
 
@@ -105,28 +133,20 @@ ErrorDocument 404 /404.html
   <FilesMatch "\\.(html|txt|xml)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
-  # Everything Next builds under /_next/static/ has a content hash in its
-  # name, so the same URL never changes: cache it for a year. <If> is applied
-  # after <FilesMatch>, so this wins for those files.
-  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+  # Files with a content hash in their name never change at the same URL:
+  # everything Next builds under /_next/static/, and the product diagrams
+  # under /media/diagrams/ (each is named with the start of its own SHA-256).
+  # Cache those for a year. <If> is applied after <FilesMatch>, so this wins for them.
+  <If "%{REQUEST_URI} =~ m#^/(_next/static|media/diagrams)/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
 
   # ── Security headers ─────────────────────────────────────────────────
   # "always" also covers error pages and redirects.
   #
-  # HSTS: browsers that have seen this header refuse plain http for two
-  # years, on this host AND on every subdomain (includeSubDomains), and stop
-  # offering a "proceed anyway" button when a certificate is wrong.
-  # TODO(vibrant): before deploying, confirm every subdomain of
-  # vibrantinc.com that people use (mail, webmail, any portal) serves valid
-  # HTTPS, and that certificate renewal is automatic: the certificate here
-  # expired on 2026-12-24, and with HSTS in force that would have locked
-  # visitors out until it was renewed.
-  # TODO(vibrant): "preload" is deliberately left off. Add it, and submit the
-  # domain at hstspreload.org, only once the above has held for some months;
-  # preloading is slow to undo.
-  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+  # HSTS: see the note on stages in scripts/htaccess.mjs. This build sends
+  # the "${HSTS_STAGE}" value.
+  Header always set Strict-Transport-Security "${HSTS[HSTS_STAGE]}"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
