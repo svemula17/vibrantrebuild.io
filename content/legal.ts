@@ -68,6 +68,15 @@ export const disclaimerSections: LegalSection[] = [
   }
 ];
 
+/* TODO(vibrant): before Google Analytics is switched on (NEXT_PUBLIC_GA_ID),
+   the "Cookies and analytics" section below has to be rewritten by Vibrant:
+   today it says the site sets no tracking cookies and that this policy will
+   be updated before analytics is introduced. GA4 sets its own cookies. Once
+   that section and legalLastUpdated above say what is collected, set this to
+   true. Until then a build with NEXT_PUBLIC_GA_ID set stops with an error,
+   so the site cannot publish a privacy statement that is no longer true. */
+export const privacyPolicyCoversAnalytics = false;
+
 export const privacySections: LegalSection[] = [
   {
     body: [
