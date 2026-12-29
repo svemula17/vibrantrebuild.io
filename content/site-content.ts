@@ -1782,6 +1782,9 @@ export type ResourceGuide = {
   /** Shorter <title>/OG title (≤55 chars), falls back to title */
   seoTitle?: string;
   description: string;
+  /** Measured, not estimated: the words of main content on the built page
+      divided by 230 a minute, to the nearest minute. Recount when the text
+      of a guide changes. */
   readTime: string;
   sections: ResourceSection[];
   /** id of the leader (see `leadership`) who wrote or reviewed the piece.
@@ -1806,7 +1809,7 @@ export const resourceGuides: ResourceGuide[] = [
     title: "SAP S/4HANA Migration Guide",
     description:
       "Greenfield, brownfield, or selective data transition? A practical walkthrough of the three S/4HANA migration paths, phases, and the pitfalls that blow budgets.",
-    readTime: "9 min read",
+    readTime: "6 min read",
     sections: [
       {
         heading: "Choosing your migration path",
@@ -1907,7 +1910,7 @@ export const resourceGuides: ResourceGuide[] = [
     title: "ERP Modernization Roadmap",
     description:
       "An ERP modernization roadmap you can defend to the board: assess, rationalize, sequence, execute, measure. A sequenced plan for moving off legacy ERP.",
-    readTime: "8 min read",
+    readTime: "6 min read",
     sections: [
       {
         heading: "Assess the estate",
@@ -1952,7 +1955,7 @@ export const resourceGuides: ResourceGuide[] = [
     title: "Cloud Migration Checklist",
     description:
       "What to verify before, during, and after a production cloud migration: landing zones, security, migration waves, cutover, and the first 90 days of FinOps.",
-    readTime: "7 min read",
+    readTime: "6 min read",
     sections: [
       {
         heading: "Before you migrate",

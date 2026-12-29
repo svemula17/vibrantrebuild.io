@@ -5,7 +5,7 @@ import { PageHero } from "@/components/page-hero";
 import { FaqList } from "@/components/faq-list";
 import { getIndustryBySlug, industries } from "@/content/industries";
 import { getIndustryDepth } from "@/content/industry-depth";
-import { productForIndustry, servicesForIndustry } from "@/content/related";
+import { industryProduct, productForIndustry, servicesForIndustry } from "@/content/related";
 import { articleFor } from "@/content/site-content";
 import { formatDay, lastModified } from "@/lib/content-dates";
 import { pageMeta } from "@/lib/seo";
@@ -35,6 +35,9 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
 
   const related = servicesForIndustry(ind.slug);
   const product = productForIndustry(ind.slug);
+  /* productForIndustry falls back to the products overview, so it cannot say
+     whether this industry has a product of its own. The mapping can. */
+  const namesProduct = ind.slug in industryProduct;
   const updated = lastModified(`/industries/${ind.slug}/`);
   /* The long-form copy (content/industry-depth.ts). An industry that has
      none yet renders the short page exactly as before. */
@@ -109,8 +112,12 @@ export default async function IndustryDetailPage({ params }: { params: Promise<P
         <div className="container">
           {depth && depth.fit.length > 0 && (
             <div className="mb-12 max-w-3xl">
-              <p className="eyebrow">Services and products</p>
-              <h2 className="mt-3 text-2xl">Where our services and products fit</h2>
+              {/* Four industries have no product mapped (content/related.ts), and
+                  their paragraphs name none: the heading must not promise one. */}
+              <p className="eyebrow">{namesProduct ? "Services and products" : "Services"}</p>
+              <h2 className="mt-3 text-2xl">
+                {namesProduct ? "Where our services and products fit" : "Where our services fit"}
+              </h2>
               {depth.fit.map((para) => (
                 <p key={para} className="mt-4 text-muted leading-relaxed [text-wrap:pretty]">{para}</p>
               ))}
